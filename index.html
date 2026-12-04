@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Azur Lane: Naval Hydro-Aero Lab — 127 / 127 Kapal Royal Navy (100% Lengkap)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Parallel Racing CDN Loader untuk Three.js r128 dengan Fallback Otomatis -->
+  <script>
+    window.__threeLoadPromise = (function () {
+      const urls = [
+        'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+        'https://unpkg.com/three@0.128.0/build/three.min.js',
+        'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+      ];
+      return new Promise((resolve, reject) => {
+        if (typeof window.THREE !== 'undefined') {
+          resolve(window.THREE);
+          return;
+        }
+        let settled = false;
+        let failedCount = 0;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            reject(new Error('Batas waktu pemuatan CDN Three.js habis'));
+          }
+        }, 7000);
+
+        urls.forEach((url) => {
+          const s = document.createElement('script');
+          s.src = url;
+          s.async = true;
+          s.onload = () => {
+            if (!settled && typeof window.THREE !== 'undefined') {
+              settled = true;
+              clearTimeout(timer);
+              resolve(window.THREE);
+            }
+          };
+          s.onerror = () => {
+            failedCount++;
+            if (!settled && failedCount >= urls.length) {
+              settled = true;
+              clearTimeout(timer);
+              reject(new Error('Seluruh CDN Three.js gagal merespons'));
+            }
+          };
+          document.head.appendChild(s);
+        });
+      });
+    })();
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070d19;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #38bdf8;
+      height: 16px;
+      width: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .roster-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .roster-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 999px;
+    }
+    .roster-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30">
+
+  <!-- Header Utama Naval Hydro-Aero HUD -->
+  <header class="border-b border-slate-800/90 bg-[#070d19]/95 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-cyan-500 to-amber-500 p-[1.5px] shadow-lg shadow-sky-500/20 shrink-0">
+          <div class="w-full h-full bg-[#070d19] rounded-[10px] flex items-center justify-center">
+            <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base md:text-lg font-bold tracking-tight text-white">AZUR LANE: NAVAL HYDRO-AERO LAB</h1>
+            <span id="header-roster-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-semibold">ROSTER: 127 / 127 KAPAL ROYAL NAVY (100.0% LENGKAP!)</span>
+          </div>
+          <p id="header-sub-summary" class="text-xs text-slate-400">Gelombang 1–7 Lengkap: BB/BC (21), CV/CVL (18), CA (15), CL (34), DD (36) &amp; BM (3)</p>
+        </div>
+      </div>
+
+      <!-- Kontrol Cepat Kamera, Mode Fokus, Vektor Gaya & Pilihan Kapal -->
+      <div class="flex items-center gap-2 w-full lg:w-auto justify-start lg:justify-end flex-wrap">
+        <select id="header-kansen-select" onchange="selectKansen(this.value)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-medium focus:outline-none focus:border-sky-400 max-w-[230px]">
+        </select>
+        <button id="btn-focus" onclick="toggleFocusMode()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
+          Mode Fokus 3D: OFF
+        </button>
+        <button id="btn-vectors" onclick="toggleVectors()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 transition">
+          Vektor Gaya: ON
+        </button>
+        <button onclick="resetCamera()" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600 transition">
+          Reset Kamera 3D
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Ruang Kerja Utama -->
+  <main id="main-workspace" class="flex-1 max-w-7xl w-full mx-auto px-4 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+    
+    <!-- Kolom Kiri / Utama: Katalog Armada & Viewport 3D (8 kolom) -->
+    <div id="viewport-column" class="lg:col-span-8 flex flex-col gap-3">
+      
+      <!-- Katalog Armada Lengkap Royal Navy -->
+      <div id="roster-panel" class="p-3 rounded-2xl border border-slate-800 bg-slate-900/85 backdrop-blur">
+        <div class="mb-2.5">
+          <div class="flex items-center justify-between text-[11px] mb-1">
+            <span class="font-bold text-white uppercase tracking-wider">Katalog Armada Lengkap Royal Navy (Gelombang 1–7)</span>
+            <span id="roster-progress-text" class="font-mono text-emerald-300">Progress Wiki: <strong>127 / 127</strong> Unit (100.0% Selesai)</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 rounded-full" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span id="roster-count" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 text-sky-400">127 Unit Ditampilkan</span>
+          <!-- Filter Kategori Dinamis -->
+          <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
+            <button onclick="filterRoster('ALL')" id="filter-ALL" class="px-2.5 py-1 rounded-lg font-semibold bg-sky-400 text-slate-950 transition">Semua (127)</button>
+            <button onclick="filterRoster('BB_BC')" id="filter-BB_BC" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">BB/BC (21)</button>
+            <button onclick="filterRoster('CV_CVL')" id="filter-CV_CVL" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">CV/CVL (18)</button>
+            <button onclick="filterRoster('CA')" id="filter-CA" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">CA (15)</button>
+            <button onclick="filterRoster('CL')" id="filter-CL" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">CL (34)</button>
+            <button onclick="filterRoster('DD')" id="filter-DD" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">DD (36)</button>
+            <button onclick="filterRoster('BM')" id="filter-BM" class="px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition">BM (3)</button>
+          </div>
+        </div>
+
+        <!-- Kolom Pencarian Cepat -->
+        <div class="relative mb-2.5">
+          <input type="text" id="roster-search" oninput="onSearchRoster(this.value)" placeholder="Cari 127 kapal atau kelas (mis. Javelin, Belfast, Hood, Illustrious, Cheshire, Little Bel)..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition">
+          <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <!-- Grid Kartu Kapal -->
+        <div id="roster-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-[215px] overflow-y-auto roster-scroll pr-1">
+        </div>
+      </div>
+
+      <!-- Kontainer Viewport 3D / Fallback 2D -->
+      <div class="relative rounded-2xl border border-slate-800 bg-slate-950 overflow-hidden shadow-2xl flex flex-col">
+        <!-- Bar Atas Viewport -->
+        <div class="px-4 py-2 border-b border-slate-800/80 bg-slate-900/80 backdrop-blur flex flex-wrap items-center justify-between gap-2 text-xs z-10">
+          <div class="flex items-center gap-2">
+            <span id="renderer-dot" class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+            <span id="hud-mode-label" class="font-mono font-semibold text-slate-200">SURFACE SKIMMING HYDRO-AERO • 600 PARTIKEL V-WAKE &amp; ALIRAN UDARA</span>
+          </div>
+          <!-- Legenda Aliran Udara & Buih -->
+          <div class="flex items-center gap-2.5 text-[10px] sm:text-[11px] font-mono flex-wrap">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Laminar</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Lift/Defleksi</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Turbulensi</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-200"></span>Buih V-Wake</span>
+          </div>
+        </div>
+
+        <!-- Area Mount Kanvas 3D Three.js / Fallback 2D -->
+        <div id="three-container" class="relative w-full h-[380px] sm:h-[450px] lg:h-[500px] bg-gradient-to-b from-[#070d19] via-[#09172e] to-[#05182b] cursor-grab active:cursor-grabbing overflow-hidden">
+          <!-- Indikator Status Loading -->
+          <div id="canvas-loading" class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#070d19]/92 backdrop-blur-sm p-6 text-center transition-opacity duration-300">
+            <div class="w-8 h-8 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+            <p id="loading-text" class="text-xs font-mono text-sky-300">Menginisialisasi Tangki Uji Hydro-Aero WebGL 3D (127 Model Royal Navy)...</p>
+          </div>
+
+          <!-- Badge Status Kansen Aktif -->
+          <div class="absolute top-3 left-3 z-10 max-w-[275px] sm:max-w-xs p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/90 backdrop-blur-md pointer-events-none">
+            <div id="ship-badge" class="text-[11px] font-mono font-bold text-amber-300">DD • J-CLASS DESTROYER</div>
+            <p id="ship-class-sub" class="text-[11px] text-slate-300 mt-0.5 leading-snug">Twintails ungu-perak, tombak javelin, &amp; peluncur torpedo quintuple melesat 36 knots.</p>
+          </div>
+
+          <!-- Legenda Warna Vektor Gaya -->
+          <div class="absolute top-3 right-3 z-10 hidden sm:flex flex-col gap-1 p-2 rounded-xl bg-slate-950/75 border border-slate-800/80 text-[10px] font-mono pointer-events-none">
+            <span class="text-sky-400">→ Thrust Propulsi</span>
+            <span class="text-emerald-400">↑ Planing &amp; Surface Lift</span>
+            <span class="text-rose-400">← Total Hambatan (Drag)</span>
+          </div>
+
+          <!-- Petunjuk Interaksi -->
+          <div id="viewport-hint" class="absolute bottom-3 right-3 z-10 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-slate-800/80 text-[10px] font-mono text-slate-400 pointer-events-none">
+            Seret: Putar 360° • Scroll/Cubit: Zoom
+          </div>
+        </div>
+
+        <!-- 6 Kartu Telemetri Real-Time -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-t border-slate-800 bg-slate-900/90 divide-y sm:divide-y-0 sm:divide-x divide-slate-800">
+          <div class="p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Aero Drag</span>
+              <span class="font-mono text-rose-400">kN</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="stat-aero-drag" class="text-base sm:text-lg font-bold font-mono text-white">3.20</span>
+              <span class="text-[11px] font-mono text-rose-400">kN</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-aerodrag" class="bg-rose-400 h-full transition-all duration-200" style="width: 22%"></div>
+            </div>
+          </div>
+
+          <div class="p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Hydro Drag</span>
+              <span class="font-mono text-amber-400">kN</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="stat-hydro-drag" class="text-base sm:text-lg font-bold font-mono text-white">7.4</span>
+              <span class="text-[11px] font-mono text-amber-400">kN</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-hydrodrag" class="bg-amber-400 h-full transition-all duration-200" style="width: 28%"></div>
+            </div>
+          </div>
+
+          <div class="p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Total Hambatan</span>
+              <span class="font-mono text-sky-400">kN</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="stat-total-drag" class="text-base sm:text-lg font-bold font-mono text-sky-300">10.6</span>
+              <span id="readout-shp" class="text-[10px] text-amber-300 font-mono">40k SHP</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-totaldrag" class="bg-sky-400 h-full transition-all duration-200" style="width: 26%"></div>
+            </div>
+          </div>
+
+          <div class="p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Planing/Surf Lift</span>
+              <span id="readout-ld" class="font-mono text-emerald-400">L/D 0.42</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="stat-lift" class="text-base sm:text-lg font-bold font-mono text-emerald-300">3.90</span>
+              <span id="readout-lift-pct" class="text-[10px] font-mono text-emerald-400">-18% Skis</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-lift" class="bg-emerald-400 h-full transition-all duration-200" style="width: 35%"></div>
+            </div>
+          </div>
+
+          <div class="p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Kebutuhan Daya</span>
+              <span class="font-mono text-indigo-400">SHP</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span id="stat-shp" class="text-sm sm:text-base font-bold font-mono text-indigo-300">40.000</span>
+              <span class="text-[10px] font-mono text-indigo-400">HP</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-shp" class="bg-indigo-400 h-full transition-all duration-200" style="width: 32%"></div>
+            </div>
+          </div>
+
+          <div class="p-3">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>Profil Torso</span>
+              <span class="font-mono text-pink-400">Bulge</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span id="stat-torso" class="text-sm sm:text-base font-bold font-mono text-pink-300 truncate">Compact</span>
+              <span id="readout-bulge-delta" class="text-[10px] font-mono text-sky-400 font-semibold">+2% ΔCd</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-bulge" class="bg-pink-400 h-full transition-all duration-200" style="width: 35%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Kolom Kanan: Panel Kontrol & Kartu Analisis (4 kolom) -->
+    <div id="sidebar-column" class="lg:col-span-4 flex flex-col gap-4">
+      
+      <!-- Panel Kontrol Hydro-Aero -->
+      <div class="p-4 rounded-2xl border border-slate-800 bg-slate-900/95 flex flex-col gap-4 shadow-xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h3 class="font-bold text-sm text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+            </svg>
+            Kontrol Naval Hydro-Aero Lab
+          </h3>
+          <button onclick="resetControls()" class="text-xs text-amber-300 hover:text-amber-200 font-medium">Reset</button>
+        </div>
+
+        <!-- Dropdown Pilih Cepat Kapal -->
+        <div>
+          <label for="kansen-select" class="block text-xs text-slate-300 font-medium mb-1.5">Pilih Cepat Kapal (127 / 127 Royal Navy)</label>
+          <select id="kansen-select" onchange="selectKansen(this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-medium focus:outline-none focus:border-sky-400">
+          </select>
+        </div>
+
+        <!-- Slider Kecepatan Luncur Dinamis (5 kn - maxKnots) + Tombol Kecepatan Desain -->
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1.5 gap-2">
+            <label for="speed-slider" class="text-slate-300 font-medium">Kecepatan Luncur (Knots)</label>
+            <span id="speed-val" class="font-mono text-sky-400 font-bold">36.00 knots (66.7 km/j)</span>
+          </div>
+          <input type="range" id="speed-slider" min="5" max="36" step="0.25" value="36.00" class="w-full" oninput="updateParameters()">
+          <div class="flex items-center justify-between text-[10px] text-slate-500 mt-1.5 gap-2">
+            <span>5 kn</span>
+            <button type="button" onclick="applyDesignSpeed()" id="ship-design-speed" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 font-mono transition">
+              Set ke Kecepatan Desain: 36.0 kn
+            </button>
+            <span id="speed-max-label" class="font-mono text-sky-400/90 font-semibold">36 kn (Max)</span>
+          </div>
+        </div>
+
+        <!-- Slider Trim / Pitch Haluan (-4° sampai +8°) -->
+        <div>
+          <div class="flex justify-between items-center text-xs mb-1.5">
+            <label for="trim-slider" class="text-slate-300 font-medium">Trim / Pitch Haluan Sepatu Ski</label>
+            <span id="trim-val" class="font-mono text-emerald-400 font-bold">+2.0° (Planing Optimal)</span>
+          </div>
+          <input type="range" id="trim-slider" min="-4" max="8" step="0.5" value="2.0" class="w-full" oninput="updateParameters()">
+          <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+            <span>-4° (Bow Down / Basah)</span>
+            <span>0° (Netral)</span>
+            <span>+8° (Bow Up / Planing)</span>
+          </div>
+        </div>
+
+        <!-- Pemilih Kondisi Laut / Ombak (Sea State) -->
+        <div id="sea-state-box">
+          <div class="flex items-center justify-between mb-2">
+            <label for="wave-select" class="block text-xs text-slate-300 font-medium">Kondisi Laut / Ombak (Sea State)</label>
+            <select id="wave-select" onchange="setSeaState(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-0.5 text-[11px] text-sky-300 font-mono focus:outline-none focus:border-sky-400">
+              <option value="calm">Tenang 0.5m</option>
+              <option value="moderate" selected>Sedang 1.5m</option>
+              <option value="rough">Ombak 3.0m</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="sea-calm" onclick="setSeaState('calm')" class="py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all text-slate-400 hover:text-white">
+              Tenang 0.5m
+            </button>
+            <button id="sea-moderate" onclick="setSeaState('moderate')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all bg-sky-400 text-slate-950 shadow">
+              Sedang 1.5m
+            </button>
+            <button id="sea-rough" onclick="setSeaState('rough')" class="py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all text-slate-400 hover:text-white">
+              Ombak 3.0m
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Analisis Torpedo Bulge & Karakteristik Desain -->
+      <div class="p-4 rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 flex-1 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="card-class-badge" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-semibold">
+              J-class • Destroyer
+            </span>
+            <span id="ship-displacement" class="text-[11px] font-mono text-slate-400">1.690 ton</span>
+          </div>
+          <h3 id="ship-name" class="font-bold text-sm text-white mb-2">
+            HMS Javelin — 36.0 Knots • 1.690 ton
+          </h3>
+          <div id="torso-aero-box" class="mb-2.5 p-2.5 rounded-xl bg-slate-950/90 border border-pink-500/25 text-[11px]">
+            <div class="flex items-center justify-between mb-1">
+              <span id="torso-analysis-title" class="font-bold text-pink-300 uppercase tracking-wide text-[10px]">Analisis Torpedo Bulge &amp; Hambatan Depan</span>
+              <span id="torso-tier-pill" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-300">Compact</span>
+            </div>
+            <p id="torso-analysis-desc" class="text-slate-300 leading-snug">
+              Profil Compact menekan tambahan hambatan udara sehingga aliran angin cepat menyapu rigging.
+            </p>
+          </div>
+          <div id="physics-summary" class="text-xs text-slate-300 space-y-2 leading-relaxed">
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+          <span>Azur Lane: Naval Hydro-Aero Lab</span>
+          <span id="renderer-engine-tag" class="font-mono text-emerald-400">v7.1 • Dynamic Max-Speed + 2D Guard</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. ROSTER LENGKAP 127 KAPAL ROYAL NAVY (GELOMBANG 1 - 7)
+    // =========================================================
+    // Format tuple:
+    // [0:id, 1:name, 2:className, 3:cat, 4:maxKnots, 5:massTon, 6:torsoTier, 7:styleTag,
+    //  8:hairColor, 9:mainColor, 10:secColor, 11:accentColor, 12:desc]
+    const KANSEN_RAW = [
+      // --- GELOMBANG 1 & 3: BB & BC (20 Kapal + 1 Little Renown = 21 BB/BC) ---
+      ['queen_elizabeth', 'Queen Elizabeth', 'Queen Elizabeth-class', 'BB', 24.0, 31000, 'compact', 'crown',
+        0xfde047, 0x1e293b, 0xffffff, 0xdc2626, 'Mahkota emas, jubah merah lebar, torso Compact, & 4 meriam kembar 15-inch.'],
+      ['warspite', 'Warspite', 'Queen Elizabeth-class', 'BB', 24.5, 31500, 'compact', 'twin_drills',
+        0xfef08a, 0x1e3a8a, 0xffffff, 0xdc2626, 'Twin-drills pirang, pedang besar, & rigging 15-inch lincah tanpa jubah berat.'],
+      ['valiant', 'Valiant', 'Queen Elizabeth-class', 'BB', 24.0, 31500, 'compact', 'small_tiara',
+        0xfde047, 0x1e293b, 0xffffff, 0x7c3aed, 'Twintails pirang, tiara emas kecil, & seragam ramping seimbang.'],
+      ['king_george_v', 'King George V', 'King George V-class', 'BB', 28.0, 36727, 'balanced', 'knight_cape',
+        0xfef08a, 0x991b1b, 0xffffff, 0xeab308, 'Zirah ksatria merah-putih, jubah lebar, & 3 menara meriam quad 14-inch.'],
+      ['prince_of_wales', 'Prince of Wales', 'King George V-class', 'BB', 28.5, 36727, 'large', 'red_cap',
+        0xfde047, 0xb91c1c, 0xffffff, 0xef4444, 'Seragam merah pas badan bertorso Large tanpa jubah berat yang menghambat angin.'],
+      ['duke_of_york', 'Duke of York', 'King George V-class', 'BB', 28.0, 36727, 'large', 'gothic_horns',
+        0xfef9c3, 0x18181b, 0x881337, 0xe11d48, 'Jubah bangsawan hitam-merah lebar & tanduk gotik dengan hambatan wake tertinggi KGV.'],
+      ['howe', 'Howe', 'King George V-class', 'BB', 28.5, 36727, 'balanced', 'winged_rig',
+        0xfef08a, 0xf8fafc, 0x1e293b, 0x0284c7, 'Sayap stabilisator putih-emas belakang menghasilkan Surface Lift terbaik di KGV-class.'],
+      ['monarch', 'Monarch', 'King George V-class PR', 'BB', 28.5, 38000, 'balanced', 'sloped_armor',
+        0xdc2626, 0x0f172a, 0x991b1b, 0xf59e0b, 'Pelat baja miring (sloped armor) & meriam triple 15-inch membelah arus angin efisien.'],
+      ['hood', 'Hood', 'Admiral-class', 'BC', 31.0, 42100, 'balanced', 'wide_hat',
+        0xfde047, 0x1e3a8a, 0xf8fafc, 0xdc2626, 'Topi lebar putih-emas memberi efek kanopi angkat atas pada lambung cepat 31 knots.'],
+      ['nelson', 'Nelson', 'Nelson-class', 'BB', 23.0, 33950, 'large', 'twintails_allforward',
+        0xfacc15, 0x991b1b, 0x1e293b, 0xdc2626, '3 menara triple 16-inch All-Forward di depan memicu dinding tekanan tinggi di haluan.'],
+      ['rodney', 'Rodney', 'Nelson-class', 'BB', 23.0, 33950, 'large', 'allforward',
+        0xfbcfe8, 0xf8fafc, 0xfff1f2, 0xf472b6, 'Gaun putih-emas bertorso Large meredam turbulensi depan meriam All-Forward 16-inch.'],
+      ['vanguard', 'Vanguard', 'Vanguard-class', 'BB', 30.0, 44500, 'balanced', 'modern_bb',
+        0xf1f5f9, 0x1d4ed8, 0xf8fafc, 0x38bdf8, 'Lambung pasca-perang modern (transom stern) memangkas wave drag di 30 knots.'],
+      ['revenge', 'Revenge', 'Revenge-class', 'BB', 21.5, 28000, 'balanced', 'classic_bb',
+        0x78350f, 0x1e3a8a, 0x94a3b8, 0x3b82f6, 'Lambung pendek-lebar memberi stabilitas tembak tinggi pada gelombang samping.'],
+      ['royal_oak', 'Royal Oak', 'Revenge-class', 'BB', 21.5, 28000, 'compact', 'classic_bb',
+        0xd8b4fe, 0x1e293b, 0xf8fafc, 0xa855f7, 'Siluet Compact bermeriam rendah menjaga konsumsi daya SHP ekonomis di 21.5 knots.'],
+      ['lion', 'Lion', 'Lion-class', 'BB', 30.0, 40550, 'large', 'triple_16',
+        0xf59e0b, 0x991b1b, 0xfef3c7, 0xd97706, 'Haluan tinggi & 3 meriam triple 16-inch Mk II meluncur stabil pada 30 knots.'],
+      ['anson', 'Anson', 'King George V-class', 'BB', 28.0, 36727, 'balanced', 'glasses_hat',
+        0x1e3a8a, 0xf8fafc, 0x1d4ed8, 0x0284c7, 'Topi naval datar & seragam putih-biru rapi menjaga aliran laminar bersih di quad turrets.'],
+      ['renown', 'Renown', 'Renown-class', 'BC', 31.5, 27650, 'balanced', 'knight_bc',
+        0xfacc15, 0x1e40af, 0xdc2626, 0xdc2626, 'Lambung sempit 27.650 ton membelah ombak dengan Hydro Drag rendah di 31.5 knots.'],
+      ['repulse', 'Repulse', 'Renown-class', 'BC', 31.5, 27650, 'balanced', 'red_hairpin',
+        0x9a3412, 0x1e3a8a, 0xffffff, 0xdc2626, 'Seragam pelaut-ksatria tanpa jubah berat mencatat hambatan udara sangat rendah.'],
+      ['renown_meta', 'Renown META', 'Renown-class META', 'BC', 32.5, 27650, 'balanced', 'meta_aura',
+        0xcbd5e1, 0x090d16, 0x4c0519, 0xe11d48, 'Zirah gelap bersudut tajam & aura META mendorong kecepatan jelajah hingga 32.5 knots.'],
+      ['repulse_meta', 'Repulse META', 'Renown-class META', 'BC', 32.5, 27650, 'balanced', 'meta_aura',
+        0x991b1b, 0x090d16, 0x7f1d1d, 0xf43f5e, 'Visor META & rigging ramping mencetak rasio efisiensi terbaik di kelas BC.'],
+
+      // --- GELOMBANG 1 & 4: CV & CVL (16 Kapal + 2 Little CV = 18 CV/CVL) ---
+      ['illustrious', 'Illustrious', 'Illustrious-class', 'CV', 30.5, 23000, 'heavy', 'wide_hat',
+        0xf1f5f9, 0xf8fafc, 0xffffff, 0x38bdf8, 'Sayap dek putih-emas lebar & Heavy Bulge menghasilkan bantalan udara ground-effect.'],
+      ['victorious', 'Victorious', 'Illustrious-class', 'CV', 30.5, 23000, 'large', 'swept_deck',
+        0xfde047, 0xffffff, 0xfef2f2, 0xe11d48, 'Dek penerbangan swept-wing merah-emas memangkas hambatan angin haluan di 30.5 kn.'],
+      ['formidable', 'Formidable', 'Illustrious-class', 'CV', 30.0, 23000, 'heavy', 'gothic_cv',
+        0xe2e8f0, 0x0f172a, 0xf8fafc, 0xdc2626, 'Heavy Bulge maksimal & dek lapis baja lebar menangkap Surface Lift tertinggi di CV.'],
+      ['indomitable', 'Indomitable', 'Illustrious-class', 'CV', 30.5, 23000, 'large', 'biplane_deck',
+        0xf8fafc, 0x090d16, 0xffffff, 0xf43f5e, 'Dek ganda bertumpuk (biplane-deck) ramping dengan aliran paling laminar di kelas CV.'],
+      ['ark_royal', 'Ark Royal', 'Ark Royal-class', 'CV', 31.0, 22000, 'large', 'coat_cv',
+        0xfacc15, 0x991b1b, 0x1e293b, 0xdc2626, 'Dek penerbangan panjang 22.000 ton meluncur stabil dengan gaya angkat tinggi di 31 kn.'],
+      ['implacable', 'Implacable', 'Implacable-class', 'CV', 32.5, 23450, 'heavy', 'veil_cv',
+        0xfef08a, 0xf8fafc, 0x1e293b, 0x0ea5e9, 'Kerudung putih-emas, Heavy Bulge, & dek lapis baja berkecepatan puncak 32.5 knots.'],
+      ['eagle', 'Eagle', 'Eagle-class', 'CV', 24.0, 22600, 'large', 'converted_cv',
+        0x92400e, 0xf8fafc, 0x1e3a8a, 0x0284c7, 'Konversi lambung Battleship memberi stabilitas gelombang tinggi pada kecepatan 24 knots.'],
+      ['glorious', 'Glorious', 'Courageous-class', 'CV', 30.0, 22500, 'balanced', 'converted_cv',
+        0x1e293b, 0xf8fafc, 0x0f172a, 0x38bdf8, 'Lambung bekas Battlecruiser yang sempit-panjang menekan wave drag pada 30 knots.'],
+      ['unicorn', 'Unicorn', 'Unicorn-class', 'CVL', 24.0, 16510, 'compact', 'unicorn_horn',
+        0xf3e8ff, 0xf8fafc, 0xe9d5ff, 0xf472b6, 'Siluet Compact ringan 16.510 ton meluncur lembut di atas ombak dengan Hydro Drag irit.'],
+      ['centaur', 'Centaur', 'Centaur-class', 'CVL', 28.0, 18300, 'balanced', 'elf_ears',
+        0xfef9c3, 0x065f46, 0xf8fafc, 0x10b981, 'Dek bersudut (angled deck) modern menjaga aliran udara bersih pada kecepatan 28 knots.'],
+      ['perseus', 'Perseus', 'Colossus-class', 'CVL', 25.0, 13350, 'large', 'nurse_wings',
+        0xe0f2fe, 0xf8fafc, 0xbae6fd, 0x818cf8, 'Tonase ringan 13.350 ton memangkas gesekan sepatu ski di air hingga 35% dari CV armada.'],
+      ['theseus', 'Theseus', 'Colossus-class', 'CVL', 25.0, 13350, 'balanced', 'witch_hat',
+        0xe9d5ff, 0x1e1b4b, 0xf8fafc, 0xa855f7, 'Topi penyihir runcing mengarahkan arus udara atas secara bersih di atas dek 13.350 ton.'],
+      ['hermes', 'Hermes', 'Hermes-class', 'CVL', 25.0, 10850, 'compact', 'duel_deck',
+        0xb45309, 0xf8fafc, 0x1e3a8a, 0xf59e0b, 'Kapal induk pertama dari lunas berbobot 10.850 ton dengan jejak V-wake paling tipis.'],
+      ['chaser', 'Chaser', 'Attacker-class', 'CVL', 18.0, 11420, 'balanced', 'escort_cv',
+        0x78350f, 0x991b1b, 0xf8fafc, 0xef4444, 'Escort carrier berbasis lambung C3 yang dioptimalkan untuk jelajah konvoi 18 knots.'],
+      ['albion', 'Albion', 'Centaur-class', 'CVL', 28.0, 18300, 'balanced', 'elf_ears',
+        0xf1f5f9, 0xf8fafc, 0x065f46, 0x10b981, 'Saudari Centaur-class dengan bantalan ground-effect stabil di gelombang sedang 28 knots.'],
+      ['argus', 'Argus', 'Argus-class', 'CVL', 20.0, 14450, 'compact', 'flush_deck',
+        0xcbd5e1, 0x1e293b, 0xf8fafc, 0x0284c7, 'Desain dek rata penuh (flush-deck) tanpa pulau menghasilkan aliran laminar paling mulus.'],
+
+      // --- GELOMBANG 2 & 5: CA (14 Kapal + 1 Little Cheshire = 15 CA) ---
+      ['cheshire', 'Cheshire', 'Heavy Cruiser PR', 'CA', 32.5, 11800, 'heavy', 'cat_ears_wings',
+        0xfde047, 0x0f172a, 0xffffff, 0xe11d48, 'Heavy Bulge & sayap mekanik belakang menghasilkan Surface Lift tertinggi di kelas CA.'],
+      ['london', 'London', 'London-class', 'CA', 32.25, 9850, 'balanced', 'glasses_ca',
+        0xfef08a, 0x1e3a8a, 0xf8fafc, 0xdc2626, 'Superstruktur modern & 4 meriam kembar 8-inch meluncur stabil pada 32.25 knots.'],
+      ['shropshire', 'Shropshire', 'London-class', 'CA', 32.25, 9830, 'balanced', 'ca_rig',
+        0xfde047, 0x1e293b, 0xf8fafc, 0x38bdf8, 'Lambung Treaty Cruiser ramping 9.830 ton menjaga hambatan air rendah di 32.25 knots.'],
+      ['sussex', 'Sussex', 'London-class', 'CA', 32.25, 9830, 'balanced', 'ca_rig',
+        0xfacc15, 0x0f172a, 0xf8fafc, 0xef4444, 'Keseimbangan trim haluan-buritan optimal untuk jelajah kecepatan tinggi di laut sedang.'],
+      ['kent', 'Kent', 'Kent-class', 'CA', 31.5, 9850, 'large', 'energetic_ca',
+        0xf59e0b, 0x991b1b, 0xf8fafc, 0xfbbf24, 'Tonjolan anti-torpedo eksternal & torso Large meningkatkan stabilitas di gelombang 3m.'],
+      ['suffolk', 'Suffolk', 'Kent-class', 'CA', 31.5, 9850, 'large', 'sheep_ears',
+        0xfbcfe8, 0x1e3a8a, 0xf8fafc, 0xf472b6, 'Lambung tinggi khas Kent-class menjaga sepatu ski tetap kering saat menembus ombak.'],
+      ['norfolk', 'Norfolk', 'Norfolk-class', 'CA', 32.25, 9925, 'balanced', 'cape_ca',
+        0xf8fafc, 0x1e293b, 0x991b1b, 0xe11d48, 'Jubah merah-hitam pendek & 4 menara 8-inch Mk II membelah arus angin pada 32.25 knots.'],
+      ['dorsetshire', 'Dorsetshire', 'Norfolk-class', 'CA', 32.25, 9975, 'balanced', 'ca_rig',
+        0xe2e8f0, 0x1e3a8a, 0xf8fafc, 0x0284c7, 'Penyempurnaan menara meriam berprofil rendah memangkas turbulensi belakang pada 32.25 kn.'],
+      ['york', 'York', 'York-class', 'CA', 32.25, 8250, 'compact', 'gothic_ca',
+        0xcbd5e1, 0x090d16, 0x4c1d95, 0xa855f7, 'Lambung ramping 8.250 ton & 3 menara 8-inch mencatat Total Drag terendah di kelas CA.'],
+      ['exeter', 'Exeter', 'York-class', 'CA', 32.0, 8390, 'balanced', 'royal_ca',
+        0x1e3a8a, 0xf8fafc, 0x991b1b, 0xeab308, 'Superstruktur jembatan rendah & lambung ringan 8.390 ton sangat lincah di kecepatan 32 kn.'],
+      ['devonshire', 'Devonshire', 'London-class', 'CA', 32.25, 9850, 'large', 'ca_rig',
+        0xfef9c3, 0x1e3a8a, 0xf8fafc, 0x3b82f6, 'Kontur torso Large berpadu seragam rapi membelokkan angin laut mulus ke sisi meriam 8-inch.'],
+      ['cumberland', 'Cumberland', 'Kent-class', 'CA', 31.5, 9850, 'balanced', 'ca_rig',
+        0xd97706, 0x1e293b, 0xf8fafc, 0xf59e0b, 'Struktur buritan yang dipangkas menurunkan titik gravitasi dan meningkatkan stabilitas belok.'],
+      ['berwick', 'Berwick', 'Kent-class', 'CA', 31.5, 9850, 'balanced', 'ca_rig',
+        0x92400e, 0x7f1d1d, 0xf8fafc, 0xdc2626, 'Performa hidrodinamika seimbang di kelas Kent dengan daya dorong 80.000 SHP.'],
+      ['drake', 'Drake', 'Priority Research PR', 'CA', 33.0, 14500, 'heavy', 'pirate_captain',
+        0xfef08a, 0x991b1b, 0xf8fafc, 0xeab308, 'Jubah kapten lebar, Heavy Bulge, & 3 meriam triple 9.2-inch melesat kencang di 33 knots.'],
+
+      // --- GELOMBANG 2, 6 & 7: CL LIGHT CRUISERS (32 Kapal + 2 Little CL = 34 CL) ---
+      ['belfast', 'Belfast', 'Town-class', 'CL', 32.5, 11550, 'large', 'maid_headband',
+        0xf1f5f9, 0x1e3a8a, 0xffffff, 0x38bdf8, 'Head Maid dengan apron putih berlapis & 4 triple turrets 6-inch melesat 32.5 knots.'],
+      ['edinburgh', 'Edinburgh', 'Town-class', 'CL', 32.5, 11550, 'large', 'maid_glasses',
+        0xfef08a, 0x1e293b, 0xffffff, 0xef4444, 'Seragam pelayan ber-kacamata dengan inersia stabil saat membelah ombak 32.5 knots.'],
+      ['sheffield', 'Sheffield', 'Town-class', 'CL', 32.5, 9100, 'compact', 'maid_sleek',
+        0xe2e8f0, 0x0f172a, 0xf8fafc, 0x38bdf8, 'Potongan seragam hitam-putih lurus tanpa rumbai mencatat Aero Drag terendah di Town-class.'],
+      ['sheffield_meta', 'Sheffield META', 'Town-class META', 'CL', 33.2, 9100, 'compact', 'meta_aura',
+        0xf1f5f9, 0x090d16, 0x1e293b, 0x38bdf8, 'Varian META bersiluet super-ramping dengan aura biru es menembus arus hingga 33.2 knots.'],
+      ['southampton', 'Southampton', 'Town-class', 'CL', 32.0, 9400, 'balanced', 'maid_headband',
+        0xfde047, 0x1e3a8a, 0xffffff, 0x38bdf8, 'Lambung 9.400 ton & 4 menara triple 6-inch membelah ombak dengan stabilitas sangat rapi.'],
+      ['newcastle', 'Newcastle', 'Town-class', 'CL', 32.0, 9100, 'balanced', 'maid_headband',
+        0xe9d5ff, 0x1e293b, 0xffffff, 0xa855f7, 'Mantan kepala pelayan bertubuh ramping 9.100 ton menjaga aliran laminar mulus di 32 knots.'],
+      ['glasgow', 'Glasgow', 'Town-class', 'CL', 32.0, 9100, 'compact', 'maid_sleek',
+        0xf1f5f9, 0x0f172a, 0xffffff, 0x0ea5e9, 'Seragam maid praktis tanpa rumbai besar menekan hambatan angin frontal pada 32 knots.'],
+      ['gloucester', 'Gloucester', 'Town-class', 'CL', 32.0, 9400, 'large', 'maid_headband',
+        0xfef08a, 0x18181b, 0xffffff, 0xf59e0b, 'Kontur torso Large & zirah sabuk 4.5-inch menjaga momentum stabil di laut bergelombang.'],
+      ['manchester', 'Manchester', 'Town-class', 'CL', 32.0, 9400, 'large', 'maid_headband',
+        0x38bdf8, 0x1e3a8a, 0xffffff, 0x0284c7, 'Siluet maid biru-putih bertorso Large mengarahkan aliran angin keluar dari kubah 6-inch.'],
+      ['liverpool', 'Liverpool', 'Town-class', 'CL', 32.0, 9400, 'balanced', 'maid_headband',
+        0xfbcfe8, 0x1e293b, 0xffffff, 0xf472b6, 'Keseimbangan bobot 9.400 ton dan propulsi 82.500 SHP menghasilkan akselerasi responsif.'],
+      ['dido', 'Dido', 'Dido-class', 'CL', 32.25, 5600, 'balanced', 'maid_horns',
+        0xf1f5f9, 0x1e1b4b, 0xffffff, 0xc084fc, 'Tonase super-ringan 5.600 ton memangkas Hydro Drag hingga paling minimal di jajaran CL.'],
+      ['sirius', 'Sirius', 'Dido-class', 'CL', 32.25, 5600, 'heavy', 'maid_headband',
+        0xf8fafc, 0x0f172a, 0xffffff, 0xf472b6, 'Heavy Bulge tajam memecah udara ke atas bahu di atas lambung ringan 5.600 ton.'],
+      ['hermione', 'Hermione', 'Dido-class', 'CL', 32.2, 5600, 'large', 'maid_headband',
+        0xfef9c3, 0x0f172a, 0xffffff, 0x38bdf8, 'Lambung kompak 5.600 ton dengan 5 meriam kembar 5.25-inch meluncur ringan di 32.2 knots.'],
+      ['black_prince', 'Black Prince', 'Bellona-class', 'CL', 32.2, 5770, 'large', 'maid_horns',
+        0x1e293b, 0x090d16, 0x991b1b, 0xef4444, 'Sub-kelas Bellona dengan jembatan rendah memangkas hambatan atas pada 32.2 knots.'],
+      ['bellona', 'Bellona', 'Bellona-class', 'CL', 32.2, 5950, 'balanced', 'maid_horns',
+        0xf1f5f9, 0x1e293b, 0xffffff, 0x6366f1, '4 menara 5.25-inch berprofil rendah menghasilkan aliran udara lebih bersih dari Dido awal.'],
+      ['scylla', 'Scylla', 'Dido-class', 'CL', 32.2, 5600, 'large', 'maid_headband',
+        0xcbd5e1, 0x0f172a, 0xffffff, 0x14b8a6, 'Persenjataan dual-purpose 4.5-inch ringan menurunkan titik berat & hambatan haluan.'],
+      ['charybdis', 'Charybdis', 'Dido-class', 'CL', 32.2, 5600, 'heavy', 'maid_headband',
+        0xfef08a, 0x1e1b4b, 0xffffff, 0xe879f9, 'Heavy Bulge di atas lambung 5.600 ton menciptakan gaya angkat permukaan ekstra di 32.2 kn.'],
+      ['fiji', 'Fiji', 'Crown Colony-class', 'CL', 31.5, 8530, 'balanced', 'cl_sleek',
+        0xfde047, 0x991b1b, 0xf8fafc, 0xf59e0b, 'Lambung transom-stern Crown Colony (8.530 ton) menjaga jejak wake tetap sempit di 31.5 kn.'],
+      ['jamaica', 'Jamaica', 'Crown Colony-class', 'CL', 31.5, 8530, 'balanced', 'cl_sleek',
+        0x0f172a, 0x991b1b, 0x1e293b, 0xef4444, 'Jubah taktis merah-hitam & 4 triple turrets 6-inch meluncur lincah di gelombang sedang.'],
+      ['trinidad', 'Trinidad', 'Crown Colony-class', 'CL', 31.5, 8530, 'large', 'cl_sleek',
+        0xf1f5f9, 0x1e3a8a, 0xf8fafc, 0x38bdf8, 'Torso Large berpadu lambung Crown Colony 8.530 ton memberi stabilitas jelajah tinggi.'],
+      ['leander', 'Leander', 'Leander-class', 'CL', 32.5, 7270, 'balanced', 'cl_sleek',
+        0xfef08a, 0xf8fafc, 0x1e3a8a, 0x38bdf8, 'Lambung ramping 7.270 ton dengan cerobong tunggal membelah angin haluan hingga 32.5 knots.'],
+      ['achilles', 'Achilles', 'Leander-class', 'CL', 32.5, 7030, 'compact', 'cl_sleek',
+        0xfde047, 0x1e3a8a, 0xf8fafc, 0x0ea5e9, 'Siluet Compact ringan 7.030 ton mencatat akselerasi cepat dengan konsumsi daya efisien.'],
+      ['ajax', 'Ajax', 'Leander-class', 'CL', 32.5, 6985, 'compact', 'cl_sleek',
+        0xfbcfe8, 0xf8fafc, 0x1e293b, 0xf472b6, 'Bobot ringan 6.985 ton & 4 menara kembar 6-inch melesat lincah di atas permukaan laut.'],
+      ['arethusa', 'Arethusa', 'Arethusa-class', 'CL', 32.2, 5220, 'compact', 'cl_sleek',
+        0xfacc15, 0x991b1b, 0xf8fafc, 0xef4444, 'Tonase sangat ringan 5.220 ton menekan Hydro Drag jauh di bawah rata-rata cruiser.'],
+      ['galatea', 'Galatea', 'Arethusa-class', 'CL', 32.2, 5220, 'compact', 'cl_sleek',
+        0x78350f, 0x1e3a8a, 0xf8fafc, 0x3b82f6, 'Lambung sempit 5.220 ton dengan 3 menara kembar 6-inch meminimalkan hambatan gelombang.'],
+      ['aurora', 'Aurora', 'Arethusa-class', 'CL', 32.2, 5270, 'compact', 'cl_sleek',
+        0xfef9c3, 0xf8fafc, 0xfde047, 0xf59e0b, 'Siluet mungil & seragam putih-emas mengkilap meluncur mulus pada 32.2 knots.'],
+      ['penelope', 'Penelope', 'Arethusa-class', 'CL', 32.2, 5270, 'balanced', 'cl_sleek',
+        0x1e293b, 0x0f172a, 0xf8fafc, 0x6366f1, 'Lambung 5.270 ton yang tangguh menjaga stabilitas trim saat bermanuver di 32.2 knots.'],
+      ['curlew', 'Curlew', 'Ceres-class', 'CL', 29.0, 4290, 'compact', 'cl_sleek',
+        0x0f172a, 0x1e293b, 0xf8fafc, 0x38bdf8, 'Cruiser konversi AA super-ringan 4.290 ton dengan jejak V-wake paling halus di kelas CL.'],
+      ['curacoa', 'Curacoa', 'Ceres-class', 'CL', 29.0, 4290, 'compact', 'cl_sleek',
+        0xf1f5f9, 0xf8fafc, 0x1e293b, 0x94a3b8, 'Bobot 4.290 ton menghasilkan gaya gesek sepatu ski air paling irit di seluruh armada.'],
+      ['enterprise_cl', 'Enterprise', 'Emerald-class', 'CL', 33.0, 7580, 'balanced', 'cl_sleek',
+        0xd97706, 0x991b1b, 0xf8fafc, 0xf59e0b, 'Rasio panjang-lebar ekstrem & daya 80.000 SHP mendorong kecepatan hingga 33.0 knots.'],
+      ['neptune', 'Neptune', 'Neptune-class PR', 'CL', 33.5, 11500, 'large', 'maid_headband',
+        0xfbcfe8, 0x0f172a, 0xffffff, 0xec4899, 'Desain PR 11.500 ton dengan 4 triple turrets 6-inch Mk V melesat kencang di 33.5 knots.'],
+      ['plymouth', 'Plymouth', 'Plymouth-class DR', 'CL', 33.5, 11800, 'large', 'maid_wings',
+        0xf8fafc, 0xffffff, 0xe0f2fe, 0x38bdf8, '4 meriam quad 6-inch & sayap maid elegan menghasilkan Surface Lift tertinggi di kelas CL.'],
+
+      // --- GELOMBANG 7: DD DESTROYERS (36 Kapal) ---
+      ['javelin', 'Javelin', 'J-class', 'DD', 36.0, 1690, 'compact', 'dd_twin',
+        0xc084fc, 0x1e3a8a, 0xffffff, 0xf472b6, 'Twintails ungu-perak, tombak javelin, & peluncur torpedo quintuple melesat 36 knots.'],
+      ['juno', 'Juno', 'J-class', 'DD', 36.0, 1690, 'compact', 'dd_twin',
+        0x78350f, 0x1e293b, 0xf8fafc, 0xef4444, 'Lambung tunggal J-class 1.690 ton membelah ombak dengan V-wake super tipis di 36 kn.'],
+      ['jersey', 'Jersey', 'J-class', 'DD', 36.0, 1690, 'compact', 'dd_sleek',
+        0xfde047, 0x1e3a8a, 0xf8fafc, 0x38bdf8, 'Seragam pelaut ramping & 3 meriam kembar 4.7-inch dengan akselerasi 40.000 SHP.'],
+      ['jupiter', 'Jupiter', 'J-class', 'DD', 36.0, 1690, 'compact', 'dd_sleek',
+        0xf1f5f9, 0x0f172a, 0xf8fafc, 0xa855f7, 'Siluet aerodinamis J-class tanpa jubah berat menjaga kestabilan penuh pada 36 knots.'],
+      ['janus', 'Janus', 'J-class', 'DD', 36.0, 1690, 'compact', 'dd_twin',
+        0xfbcfe8, 0xf8fafc, 0x1e3a8a, 0x38bdf8, 'Sepatu ski lincah & rigging torpedo kompak mencatat efisiensi Hydro-Aero tinggi.'],
+      ['jervis', 'Jervis', 'J-class Leader', 'DD', 36.0, 1760, 'balanced', 'dd_leader',
+        0xfef08a, 0x1e3a8a, 0xffffff, 0xeab308, 'Flotilla Leader 1.760 ton dengan kontrol trim haluan presisi di gelombang sedang 36 kn.'],
+      ['nubian', 'Nubian', 'Tribal-class', 'DD', 36.5, 1870, 'balanced', 'dd_tribal',
+        0xfacc15, 0x991b1b, 0xf8fafc, 0xf59e0b, 'Lambung Tribal-class bertenaga 44.000 SHP melesat 36.5 knots dengan daya angkat stabil.'],
+      ['eskimo', 'Eskimo', 'Tribal-class', 'DD', 36.5, 1870, 'compact', 'dd_tribal',
+        0xe0f2fe, 0x0284c7, 0xffffff, 0x38bdf8, 'Tombak harpoon & haluan diperkuat menembus gelombang 3m secara tangguh di 36.5 knots.'],
+      ['tartar', 'Tartar', 'Tribal-class', 'DD', 36.5, 1870, 'balanced', 'dd_tribal',
+        0x1e293b, 0x991b1b, 0xf8fafc, 0xef4444, '4 menara kembar 4.7-inch Tribal-class berprofil rendah menjaga aliran udara laminar.'],
+      ['acasta', 'Acasta', 'A-class', 'DD', 35.25, 1350, 'compact', 'dd_sleek',
+        0xfbcfe8, 0x991b1b, 0xf8fafc, 0xf472b6, 'Tonase ultra-ringan 1.350 ton memangkas gesekan sepatu ski laut hingga titik minimum.'],
+      ['ardent', 'Ardent', 'A-class', 'DD', 35.25, 1350, 'compact', 'dd_twin',
+        0xfde047, 0x1e3a8a, 0xf8fafc, 0x38bdf8, 'Lambung ramping 1.350 ton dengan 2 peluncur torpedo quadruple berakselerasi sangat cepat.'],
+      ['amazon', 'Amazon', 'Amazon-class', 'DD', 37.0, 1352, 'compact', 'dd_twin',
+        0xfbcfe8, 0x991b1b, 0xffffff, 0xf43f5e, 'Prototipe destroyer berkecepatan tinggi 37.0 knots dengan jejak V-wake paling tajam.'],
+      ['beagle', 'Beagle', 'B-class', 'DD', 35.25, 1360, 'compact', 'dd_sleek',
+        0xd97706, 0x1e3a8a, 0xf8fafc, 0xf59e0b, 'Siluet Compact 1.360 ton memberikan kelincahan belok tinggi di atas ombak 35.25 knots.'],
+      ['bulldog', 'Bulldog', 'B-class', 'DD', 35.25, 1360, 'compact', 'dd_sleek',
+        0xf1f5f9, 0x0f172a, 0xf8fafc, 0x38bdf8, 'Desain B-class bersih tanpa ornamen berlebih menekan Aero Drag di kecepatan jelajah.'],
+      ['comet', 'Comet', 'C-class', 'DD', 36.0, 1375, 'compact', 'dd_twin',
+        0xfef08a, 0x1e3a8a, 0xf8fafc, 0x0ea5e9, 'Lambung ringan 1.375 ton meluncur seperti komet di atas permukaan laut pada 36 knots.'],
+      ['crescent', 'Crescent', 'C-class', 'DD', 36.0, 1375, 'compact', 'dd_twin',
+        0xfde047, 0x1e293b, 0xf8fafc, 0xeab308, 'Twintails tsundere & rigging torpedo C-class menghasilkan rasio daya-bobot tinggi.'],
+      ['cygnet', 'Cygnet', 'C-class', 'DD', 36.0, 1375, 'balanced', 'dd_sleek',
+        0xf1f5f9, 0xf8fafc, 0x1e3a8a, 0x38bdf8, 'Seragam putih-biru ringan dengan kestabilan planing optimal di 36.0 knots.'],
+      ['echo', 'Echo', 'E-class', 'DD', 36.0, 1405, 'compact', 'dd_sleek',
+        0x38bdf8, 0x1e3a8a, 0xf8fafc, 0x0284c7, 'E-class 1.405 ton dengan haluan tajam membelah gelombang sedang dengan sangat halus.'],
+      ['eclipse', 'Eclipse', 'E-class', 'DD', 36.0, 1405, 'compact', 'dd_sleek',
+        0x1e293b, 0x090d16, 0x4c1d95, 0xa855f7, 'Siluet ramping gelap berhambatan udara minimal pada kecepatan penuh 36.0 knots.'],
+      ['foxhound', 'Foxhound', 'F-class', 'DD', 36.0, 1405, 'balanced', 'dd_sleek',
+        0xf59e0b, 0x991b1b, 0xf8fafc, 0xfbbf24, 'Keseimbangan haluan-buritan F-class menjaga sepatu ski tetap menempel stabil di ombak.'],
+      ['fortune', 'Fortune', 'F-class', 'DD', 36.0, 1405, 'compact', 'dd_twin',
+        0xc084fc, 0x1e1b4b, 0xf8fafc, 0xe879f9, 'Twintails lavender & rigging ringan 1.405 ton dengan konsumsi SHP sangat ekonomis.'],
+      ['fortune_meta', 'Fortune META', 'F-class META', 'DD', 36.8, 1405, 'compact', 'meta_aura',
+        0xe9d5ff, 0x090d16, 0x3b0764, 0xc084fc, 'Sayap aura META meningkatkan bantalan udara permukaan sekaligus mendorong 36.8 knots.'],
+      ['glowworm', 'Glowworm', 'G-class', 'DD', 36.0, 1345, 'compact', 'dd_sleek',
+        0xfacc15, 0x1e3a8a, 0xf8fafc, 0xf59e0b, 'Haluan diperkuat & tonase ringan 1.345 ton menghasilkan momentum tumbukan & kecepatan 36 kn.'],
+      ['grenville', 'Grenville', 'G-class Leader', 'DD', 36.5, 1485, 'balanced', 'dd_leader',
+        0xdc2626, 0x991b1b, 0xf8fafc, 0xeab308, 'Flotilla Leader G-class dengan 5 meriam 4.7-inch dan daya dorong 38.000 SHP pada 36.5 kn.'],
+      ['hardy', 'Hardy', 'H-class Leader', 'DD', 36.5, 1455, 'balanced', 'dd_leader',
+        0xfef08a, 0x1e3a8a, 0xffffff, 0x38bdf8, 'Pemimpin skuadron H-class dengan lambung panjang 1.455 ton yang stabil di 36.5 knots.'],
+      ['hunter', 'Hunter', 'H-class', 'DD', 36.0, 1340, 'compact', 'dd_sleek',
+        0x78350f, 0x065f46, 0xf8fafc, 0x10b981, 'Jubah pemburu ringkas & bobot 1.340 ton meminimalkan turbulensi belakang saat melaju.'],
+      ['hunter_meta', 'Hunter META', 'H-class META', 'DD', 36.8, 1340, 'compact', 'meta_aura',
+        0x94a3b8, 0x090d16, 0x064e3b, 0x34d399, 'Rigging META tajam & aura hijau zamrud membelah angin laut hingga 36.8 knots.'],
+      ['icarus', 'Icarus', 'I-class', 'DD', 36.0, 1370, 'compact', 'dd_twin',
+        0xfde047, 0x0284c7, 0xffffff, 0x38bdf8, '2 peluncur torpedo quintuple & sayap kecil sepatu ski menghasilkan planing super responsif.'],
+      ['hero', 'Hero', 'H-class', 'DD', 36.0, 1340, 'compact', 'dd_sleek',
+        0xfacc15, 0x1e3a8a, 0xf8fafc, 0xef4444, 'Siluet Compact ringan 1.340 ton dengan akselerasi instan dan jejak buih bersih.'],
+      ['gallant', 'Gallant', 'G-class', 'DD', 36.0, 1350, 'compact', 'dd_sleek',
+        0xf97316, 0x991b1b, 0xf8fafc, 0xfbbf24, 'Seragam merah-putih berpotongan lurus menekan hambatan udara pada kecepatan 36 knots.'],
+      ['matchless', 'Matchless', 'M-class', 'DD', 36.0, 1920, 'compact', 'dd_tribal',
+        0xfbcfe8, 0x1e293b, 0xf8fafc, 0xf472b6, 'Lambung M-class 1.920 ton dengan 3 meriam kembar tertutup memangkas hambatan angin.'],
+      ['musketeer', 'Musketeer', 'M-class', 'DD', 36.0, 1920, 'compact', 'dd_tribal',
+        0xf1f5f9, 0x1e3a8a, 0xffffff, 0x38bdf8, 'Topi musketeer aerodinamis & menara tertutup menjaga aliran udara laminar di 36 knots.'],
+      ['vampire', 'Vampire', 'V-class', 'DD', 34.0, 1188, 'compact', 'dd_twin',
+        0xf8fafc, 0x090d16, 0x881337, 0xe11d48, 'Destroyer V-class super-ringan 1.188 ton mencatat Hydro Drag terendah di seluruh armada!'],
+      ['vampire_meta', 'Vampire META', 'V-class META', 'DD', 35.2, 1188, 'compact', 'meta_aura',
+        0xe2e8f0, 0x090d16, 0x4c0519, 0xf43f5e, 'Sayap kelelawar META memberi gaya angkat tambahan di atas lambung ringan 1.188 ton.'],
+      ['watchman', 'Watchman', 'W-class', 'DD', 34.0, 1188, 'compact', 'dd_sleek',
+        0x38bdf8, 0x1e293b, 0xf8fafc, 0x0ea5e9, 'Lambung Admiralty W-class 1.188 ton meluncur irit daya dengan jejak wake minimal.'],
+      ['campbeltown', 'Campbeltown', 'Town-class DD', 'DD', 35.0, 1190, 'compact', 'dd_sleek',
+        0x92400e, 0x1e3a8a, 0xf8fafc, 0xdc2626, 'Flush-decker 4 cerobong (1.190 ton) berprofil rendah membelah angin haluan secara efisien.'],
+
+      // --- GELOMBANG 4: BM MONITORS (3 Kapal) ---
+      ['erebus', 'Erebus', 'Erebus-class', 'BM', 12.0, 8000, 'compact', 'gothic_monitor',
+        0xe2e8f0, 0x090d16, 0x4c1d95, 0x9333ea, 'Kerudung gotik & ponton bulge lebar menopang menara tunggal 15-inch pada 12 knots.'],
+      ['terror', 'Terror', 'Erebus-class', 'BM', 12.0, 8000, 'compact', 'monitor_rig',
+        0xf1f5f9, 0x090d16, 0x7f1d1d, 0xdc2626, 'Menara kembar 15-inch raksasa di atas lambung pendek memicu hambatan gelombang tinggi di >12 kn.'],
+      ['abercrombie', 'Abercrombie', 'Roberts-class', 'BM', 12.5, 7970, 'compact', 'monitor_rig',
+        0xfde047, 0x991b1b, 0xf8fafc, 0xef4444, 'Roberts-class Monitor (7.970 ton) dengan sepatu ski lebar untuk stabilitas tembak 15-inch.'],
+
+      // --- GELOMBANG 7: VARIAN LITTLE ROYAL NAVY (6 Kapal) ---
+      ['little_bel', 'Little Bel', 'Town-class Little', 'CL', 32.5, 5775, 'compact', 'little_maid',
+        0xf1f5f9, 0x1e3a8a, 0xffffff, 0x38bdf8, 'Skala chibi mungil (0.78x) memangkas penampang frontal & hambatan angin hingga 38%.'],
+      ['little_illustrious', 'Little Illustrious', 'Illustrious-class Little', 'CV', 30.5, 11500, 'compact', 'little_cv',
+        0xf1f5f9, 0xf8fafc, 0xffffff, 0x38bdf8, 'Dek penerbangan mini tetap mempertahankan bantalan ground-effect lembut di atas ombak.'],
+      ['little_renown', 'Little Renown', 'Renown-class Little', 'BC', 31.5, 13825, 'compact', 'little_knight',
+        0xfacc15, 0x1e40af, 0xdc2626, 0xdc2626, 'Zirah ksatria mini & lambung ringan meluncur gesit dengan konsumsi daya separuh kapal induknya.'],
+      ['little_formidable', 'Little Formidable', 'Illustrious-class Little', 'CV', 30.0, 11500, 'compact', 'little_gothic',
+        0xe2e8f0, 0x0f172a, 0xf8fafc, 0xdc2626, 'Gaun gotik mini berprofil Compact jauh lebih hemat hambatan angin saat melaju 30 knots.'],
+      ['little_cheshire', 'Little Cheshire', 'Heavy Cruiser Little', 'CA', 32.5, 5900, 'compact', 'little_cat',
+        0xfde047, 0x0f172a, 0xffffff, 0xe11d48, 'Sayap mekanik mini & siluet chibi ringan menjaga kelincahan maksimal di gelombang sedang.'],
+      ['little_enterprise', 'Little Enterprise', 'Emerald-class Little', 'CL', 33.0, 3790, 'compact', 'little_sleek',
+        0xd97706, 0x991b1b, 0xf8fafc, 0xf59e0b, 'Cruiser mini super-ringan 3.790 ton melesat 33.0 knots dengan jejak buih V-wake sangat halus.']
+    ];
+
+    // Hydrate KANSEN_RAW ke dalam objek KANSEN_ROSTER & hitung jumlah pasti tiap kategori
+    const KANSEN_ROSTER = {};
+    const CATEGORY_COUNTS = { ALL: 0, BB_BC: 0, CV_CVL: 0, CA: 0, CL: 0, DD: 0, BM: 0 };
+
+    KANSEN_RAW.forEach((r) => {
+      const [id, name, className, cat, maxKnots, massTon, torsoTier, styleTag,
+             hairColor, mainColor, secColor, accentColor, desc] = r;
+
+      const isLittle = id.startsWith('little_');
+      const isCV = cat === 'CV';
+      const isCVL = cat === 'CVL';
+      const isCA = cat === 'CA';
+      const isCL = cat === 'CL';
+      const isDD = cat === 'DD';
+      const isBC = cat === 'BC';
+      const isBM = cat === 'BM';
+
+      CATEGORY_COUNTS.ALL += 1;
+      if (cat === 'BB' || cat === 'BC') CATEGORY_COUNTS.BB_BC += 1;
+      else if (cat === 'CV' || cat === 'CVL') CATEGORY_COUNTS.CV_CVL += 1;
+      else if (cat === 'CA') CATEGORY_COUNTS.CA += 1;
+      else if (cat === 'CL') CATEGORY_COUNTS.CL += 1;
+      else if (cat === 'DD') CATEGORY_COUNTS.DD += 1;
+      else if (cat === 'BM') CATEGORY_COUNTS.BM += 1;
+
+      const bustScaleMap = { compact: 0.45, balanced: 0.92, large: 1.30, heavy: 1.58 };
+      const torsoAreaMap = { compact: 0.04, balanced: 0.10, large: 0.18, heavy: 0.29 };
+      const torsoCdMap = { compact: 0.006, balanced: 0.018, large: 0.032, heavy: 0.048 };
+
+      const bustScale = bustScaleMap[torsoTier];
+      const torsoAreaDelta = torsoAreaMap[torsoTier];
+      const torsoCdPenalty = torsoCdMap[torsoTier];
+
+      const sizeScale = isLittle ? 0.78 : (isDD ? 0.92 : 1.0);
+      const baseAreaUpright = (isCV ? 2.46 : (isCVL ? 1.96 : (isDD ? 1.48 : (isCL ? 1.92 : (isCA ? 2.26 : (isBM ? 2.40 : (isBC ? 2.42 : 2.92))))))) * (isLittle ? 0.68 : 1.0);
+      const cl0 = isCV ? 0.44 : (isCVL ? 0.38 : (isCA ? 0.25 : (isDD ? 0.19 : (isCL ? (styleTag === 'maid_wings' ? 0.31 : 0.22) : (isBC ? 0.28 : (isBM ? 0.09 : 0.18))))));
+      const cd0Upright = isCV ? 0.34 : (isCVL ? 0.28 : (isDD ? 0.33 : (isCL ? 0.40 : (isCA ? 0.48 : (isBC ? 0.68 : (isBM ? 0.93 : 0.80))))));
+      const hydroDragBase = Math.max(0.14, Math.min(1.05, (massTon / 38000) * (isDD ? 0.76 : (isBC || isCA || isCL ? 0.84 : (isBM ? 1.45 : 0.96)))));
+      const wingSpanZ = (isCV ? 2.62 : (isCVL ? 2.12 : (isDD ? 1.08 : (isCL ? (styleTag === 'maid_wings' ? 1.62 : 1.32) : (isCA ? 1.54 : (isBM ? 1.56 : 1.82)))))) * sizeScale;
+      const bodyHeightY = (isCV || isCVL ? 1.48 : (isDD ? 1.34 : (isCL || isCA ? 1.45 : 1.62))) * sizeScale;
+
+      const tierLabelMap = {
+        compact: 'Compact',
+        balanced: 'Balanced',
+        large: 'Large',
+        heavy: 'Heavy Bulge'
+      };
+
+      const torsoNoteMap = {
+        compact: `Profil Compact (${massTon.toLocaleString('id-ID')} t): Kontur depan mungil menekan tambahan hambatan udara (+${torsoCdPenalty.toFixed(3)} Cd) sehingga aliran angin cepat menyapu rigging.`,
+        balanced: `Profil Balanced (${massTon.toLocaleString('id-ID')} t): Zirah dada simetris membelah angin haluan secara teratur (+${torsoCdPenalty.toFixed(3)} Cd) tanpa memicu separasi dini.`,
+        large: `Profil Large Displacement (${massTon.toLocaleString('id-ID')} t): Kontur torso prominen mengarahkan garis arus ke sisi luar bahu (+${torsoCdPenalty.toFixed(3)} Cd) dan menambah gaya angkat permukaan.`,
+        heavy: `Profil Heavy Bulge (${massTon.toLocaleString('id-ID')} t): Torpedo bulge depan masif bertindak sebagai pemecah angin utama (+${torsoCdPenalty.toFixed(3)} Cd) dan menghasilkan daya angkat permukaan ekstra.`
+      };
+
+      const noPrefix = id.includes('_meta') || isLittle || id === 'campbeltown';
+      KANSEN_ROSTER[id] = {
+        id,
+        name,
+        fullName: noPrefix ? name : `HMS ${name}`,
+        cat,
+        className,
+        maxKnots,
+        massTon,
+        isLittle,
+        sizeScale,
+        torsoTier,
+        tierLabel: tierLabelMap[torsoTier],
+        styleTag,
+        desc,
+        colors: { hairColor, mainColor, secColor, accentColor },
+        aero: {
+          baseAreaUpright,
+          cl0,
+          cd0Upright,
+          hydroDragBase,
+          wingSpanZ,
+          bodyHeightY,
+          bustScale,
+          torsoAreaDelta,
+          torsoCdPenalty,
+          torsoNote: torsoNoteMap[torsoTier]
+        }
+      };
+    });
+
+    // =========================================================
+    // 2. STATE SIMULASI & VARIABEL GLOBAL
+    // =========================================================
+    const simState = {
+      selectedId: 'javelin',
+      activeFilter: 'ALL',
+      searchQuery: '',
+      cruiseKnots: 36.0,
+      trimAngleDeg: 2.0,
+      seaState: 'moderate', // 'calm' | 'moderate' | 'rough'
+      showVectors: true,
+      focusMode: false,
+      time: 0,
+      renderMode: 'booting', // 'webgl' | 'canvas2d'
+      isContextLost: false,
+      animFrameId: null
+    };
+
+    let scene = null;
+    let camera = null;
+    let renderer = null;
+    let container = null;
+
+    // Fallback 2D Context jika WebGL diblokir oleh sandbox/GPU
+    let fallback2DCanvas = null;
+    let fallback2DCtx = null;
+    let fallback2DParticles = [];
+
+    let kansenPivot = null;
+    const kansenModels = {};
+
+    let oceanMesh = null;
+    let oceanGeo = null;
+    let oceanBaseY = null;
+
+    const PARTICLE_COUNT = 600;
+    let particleSystem = null;
+    let particlePositions = null;
+    let particleColors = null;
+    let particleVelocities = null;
+    let particleMeta = [];
+
+    let thrustArrow = null;
+    let liftArrow = null;
+    let dragArrow = null;
+
+    const camOrbit = {
+      theta: 0.58,
+      phi: 1.24,
+      radius: 8.2,
+      targetX: 0,
+      targetY: 0.55,
+      targetZ: 0,
+      isDragging: false,
+      prevX: 0,
+      prevY: 0
+    };
+
+    function setElText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    function setElHTML(id, html) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    }
+
+    function setElWidth(id, pctStr) {
+      const el = document.getElementById(id);
+      if (el) el.style.width = pctStr;
+    }
+
+    function hexIntToCss(hex) {
+      return '#' + Number(hex || 0x38bdf8).toString(16).padStart(6, '0');
+    }
+
+    // =========================================================
+    // 3. MESIN FISIKA HYDRO-AERO SURFACE SKIMMING
+    // =========================================================
+    function getSeaStateParams() {
+      if (simState.seaState === 'calm') {
+        return { waveAmp: 0.04, waveSpeed: 2.2, hydroMult: 0.86 };
+      }
+      if (simState.seaState === 'rough') {
+        return { waveAmp: 0.21, waveSpeed: 4.5, hydroMult: 1.28 };
+      }
+      return { waveAmp: 0.10, waveSpeed: 3.3, hydroMult: 1.0 };
+    }
+
+    function calculateHydroAero() {
+      const k = KANSEN_ROSTER[simState.selectedId];
+      const p = k.aero;
+      const sea = getSeaStateParams();
+
+      const knots = simState.cruiseKnots;
+      const trimDeg = simState.trimAngleDeg;
+      const vMs = knots * 0.514444;
+
+      const rhoAir = 1.225;
+      const qAir = 0.5 * rhoAir * vMs * vMs;
+      const trimAreaFactor = 1.0 + Math.max(0, trimDeg) * 0.015;
+      const refArea = (p.baseAreaUpright + p.torsoAreaDelta) * trimAreaFactor;
+      const cdAero = p.cd0Upright + p.torsoCdPenalty + Math.max(0, trimDeg - 3) * 0.012;
+      const aeroDragKN = (qAir * refArea * cdAero * 11.2) / 1000;
+
+      const isCarrier = k.cat === 'CV' || k.cat === 'CVL';
+      const groundEffectBonus = isCarrier ? 1.42 : 1.15;
+      const trimLiftFactor = Math.max(0.45, 1.0 + trimDeg * 0.11);
+      const clSurface = (p.cl0 + 0.14) * groundEffectBonus * trimLiftFactor;
+      const liftKN = (qAir * refArea * clSurface * 13.5) / 1000;
+
+      const ldRatio = liftKN / Math.max(0.05, aeroDragKN);
+
+      const massWeightKN = (k.massTon / 1000) * 9.81 * 0.012;
+      const skiReliefPct = Math.min(48, Math.max(2, Math.round((liftKN / Math.max(4.2, massWeightKN)) * 100)));
+
+      const speedRatio = knots / 28;
+      const liftReliefFactor = Math.max(0.68, 1 - (skiReliefPct / 135));
+      const trimHydroPenalty = trimDeg < 0
+        ? (1.0 + Math.abs(trimDeg) * 0.085)
+        : (trimDeg > 4.5 ? 1.0 + (trimDeg - 4.5) * 0.045 : Math.max(0.88, 1.0 - trimDeg * 0.025));
+
+      const hydroDragKN = p.hydroDragBase * 18.5 * Math.pow(speedRatio, 2.2) * sea.hydroMult * liftReliefFactor * trimHydroPenalty;
+
+      const totalDragKN = aeroDragKN + hydroDragKN;
+      const powerWatts = (totalDragKN * 1000 * vMs) / 0.62;
+      const shp = Math.max(1200, Math.round((powerWatts / 745.7) * 14));
+
+      const dragPctImpact = Math.round((p.torsoCdPenalty / Math.max(0.08, p.cd0Upright)) * 100);
+
+      return {
+        aeroDragKN,
+        hydroDragKN,
+        totalDragKN,
+        liftKN,
+        ldRatio,
+        skiReliefPct,
+        shp,
+        dragPctImpact
+      };
+    }
+
+    // =========================================================
+    // 4. PEMBANGUN MODEL 3D LOW-POLY CHIBI PROSEDURAL (TUNGGAL)
+    // =========================================================
+    function safeMesh(geo, mat) {
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function buildKansenMesh(k) {
+      const root = new THREE.Group();
+      if (!k || typeof THREE === 'undefined') return root;
+
+      try {
+        const colors = k.colors || {};
+        const hairColor = colors.hairColor !== undefined ? colors.hairColor : 0xfde047;
+        const mainColor = colors.mainColor !== undefined ? colors.mainColor : 0x1e3a8a;
+        const secColor = colors.secColor !== undefined ? colors.secColor : 0xffffff;
+        const accentColor = colors.accentColor !== undefined ? colors.accentColor : 0x38bdf8;
+        const tag = String(k.styleTag || 'dd_sleek');
+        const cat = String(k.cat || 'DD');
+        const bScale = (k.aero && typeof k.aero.bustScale === 'number') ? k.aero.bustScale : 0.7;
+
+        const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe4d6, roughness: 0.45 });
+        const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.35, metalness: 0.08 });
+        const dressMat = new THREE.MeshStandardMaterial({ color: mainColor, roughness: 0.48 });
+        const secMat = new THREE.MeshStandardMaterial({ color: secColor, roughness: 0.42 });
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.25, metalness: 0.78 });
+        const accentMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.35 });
+        const darkStocking = [0x090d16, 0x0f172a, 0x1e1b4b, 0x18181b].includes(mainColor);
+        const stockingMat = new THREE.MeshStandardMaterial({ color: darkStocking ? 0x1e293b : 0xf8fafc, roughness: 0.4 });
+        const skiMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.82 });
+
+        const charGroup = new THREE.Group();
+
+        // Kepala & Mata Anime
+        const head = safeMesh(new THREE.SphereGeometry(0.32, 18, 18), skinMat);
+        head.position.set(0, 1.48, 0);
+        charGroup.add(head);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: accentColor });
+        const eyeL = safeMesh(new THREE.SphereGeometry(0.044, 10, 10), eyeMat);
+        eyeL.position.set(0.29, 1.48, 0.11);
+        const eyeR = eyeL.clone();
+        eyeR.position.z = -0.11;
+        charGroup.add(eyeL, eyeR);
+
+        if (tag.includes('glasses')) {
+          const glassMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+          [-0.11, 0.11].forEach((gz) => {
+            const rim = safeMesh(new THREE.TorusGeometry(0.062, 0.008, 6, 16), glassMat);
+            rim.rotation.y = Math.PI / 2;
+            rim.position.set(0.31, 1.48, gz);
+            charGroup.add(rim);
+          });
+        }
+
+        // Rambut Dasar
+        const hairCap = safeMesh(new THREE.SphereGeometry(0.345, 18, 18), hairMat);
+        hairCap.position.set(-0.03, 1.52, 0);
+        charGroup.add(hairCap);
+
+        // Gaya Rambut
+        if (tag.includes('twin') || tag === 'gothic_cv' || tag === 'cat_ears_wings' || tag === 'witch_hat' || tag === 'little_cat') {
+          [-1, 1].forEach((side) => {
+            const twin = safeMesh(new THREE.ConeGeometry(0.20, 1.30, 12), hairMat);
+            twin.position.set(-0.22, 0.96, side * 0.44);
+            twin.rotation.z = -0.22;
+            twin.rotation.x = side * -0.15;
+            charGroup.add(twin);
+          });
+        } else if (tag === 'maid_sleek' || tag === 'glasses_hat' || tag === 'duel_deck' || tag === 'dd_sleek') {
+          [-1, 1].forEach((side) => {
+            const bob = safeMesh(new THREE.ConeGeometry(0.16, 0.58, 10), hairMat);
+            bob.position.set(-0.14, 1.26, side * 0.28);
+            bob.rotation.z = -0.15;
+            charGroup.add(bob);
+          });
+        } else {
+          for (let i = -2; i <= 2; i++) {
+            const lock = safeMesh(new THREE.ConeGeometry(0.16, 1.36, 10), hairMat);
+            lock.position.set(-0.28 - Math.abs(i) * 0.03, 0.92, i * 0.13);
+            lock.rotation.z = -0.28;
+            lock.rotation.x = i * 0.08;
+            charGroup.add(lock);
+          }
+        }
+
+        // Aksesoris Kepala
+        if (tag === 'crown') {
+          const crown = safeMesh(new THREE.CylinderGeometry(0.19, 0.15, 0.14, 14), goldMat);
+          crown.position.set(0, 1.85, 0);
+          const jewel = safeMesh(new THREE.SphereGeometry(0.14, 12, 10), accentMat);
+          jewel.position.set(0, 1.88, 0);
+          charGroup.add(crown, jewel);
+        } else if (tag === 'wide_hat' || tag === 'pirate_captain' || tag === 'dd_leader') {
+          const hatMat = (tag === 'pirate_captain' || tag === 'dd_leader') ? dressMat : secMat;
+          const brim = safeMesh(new THREE.CylinderGeometry(0.52, 0.54, 0.035, 20), hatMat);
+          brim.position.set(-0.04, 1.78, 0);
+          brim.rotation.z = 0.14;
+          const topHat = safeMesh(new THREE.CylinderGeometry(0.24, 0.27, 0.15, 16), hatMat);
+          topHat.position.set(-0.04, 1.86, 0);
+          topHat.rotation.z = 0.14;
+          const ribbon = safeMesh(new THREE.TorusGeometry(0.25, 0.024, 8, 18), goldMat);
+          ribbon.rotation.x = Math.PI / 2;
+          ribbon.position.set(-0.04, 1.80, 0);
+          charGroup.add(brim, topHat, ribbon);
+        } else if (tag === 'cat_ears_wings' || tag === 'sheep_ears' || tag === 'elf_ears' || tag === 'little_cat') {
+          [-1, 1].forEach((side) => {
+            const ear = safeMesh(new THREE.ConeGeometry(0.08, 0.22, 4), tag === 'elf_ears' ? skinMat : dressMat);
+            ear.position.set(0.04, tag === 'elf_ears' ? 1.54 : 1.86, side * (tag === 'elf_ears' ? 0.34 : 0.21));
+            ear.rotation.x = side * (tag === 'elf_ears' ? 1.1 : 0.28);
+            charGroup.add(ear);
+          });
+        } else if (tag === 'gothic_horns' || tag === 'meta_aura' || tag === 'unicorn_horn') {
+          const hornMat = tag === 'meta_aura' ? new THREE.MeshBasicMaterial({ color: accentColor }) : goldMat;
+          if (tag === 'unicorn_horn') {
+            const horn = safeMesh(new THREE.ConeGeometry(0.045, 0.30, 10), hornMat);
+            horn.position.set(0.18, 1.84, 0);
+            horn.rotation.z = -0.35;
+            charGroup.add(horn);
+          } else {
+            [-1, 1].forEach((side) => {
+              const horn = safeMesh(new THREE.ConeGeometry(0.055, 0.30, 8), hornMat);
+              horn.position.set(0.06, 1.85, side * 0.22);
+              horn.rotation.z = -0.4;
+              charGroup.add(horn);
+            });
+          }
+        } else if (tag.startsWith('maid_') || tag === 'little_maid') {
+          const frill = safeMesh(new THREE.TorusGeometry(0.33, 0.03, 8, 18, Math.PI), secMat);
+          frill.position.set(0.03, 1.63, 0);
+          charGroup.add(frill);
+        } else if (tag === 'witch_hat') {
+          const wBrim = safeMesh(new THREE.CylinderGeometry(0.50, 0.52, 0.03, 18), dressMat);
+          wBrim.position.set(-0.03, 1.78, 0);
+          const wCone = safeMesh(new THREE.ConeGeometry(0.25, 0.50, 14), dressMat);
+          wCone.position.set(-0.08, 2.02, 0);
+          wCone.rotation.z = 0.22;
+          charGroup.add(wBrim, wCone);
+        } else if (tag === 'veil_cv' || tag === 'gothic_monitor') {
+          const veil = safeMesh(new THREE.SphereGeometry(0.37, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), dressMat);
+          veil.position.set(-0.04, 1.54, 0);
+          charGroup.add(veil);
+        } else {
+          const circlet = safeMesh(new THREE.TorusGeometry(0.29, 0.022, 8, 18, Math.PI * 1.4), goldMat);
+          circlet.rotation.x = Math.PI / 2;
+          circlet.position.set(0.02, 1.76, 0);
+          charGroup.add(circlet);
+        }
+
+        // Torso & Upper Torso Displacement Contour ("bustGroup")
+        const torso = safeMesh(new THREE.CylinderGeometry(0.18, 0.23, 0.62, 16), dressMat);
+        torso.position.set(0, 0.92, 0);
+        charGroup.add(torso);
+
+        const bustGroup = new THREE.Group();
+        const bustRadius = 0.075 + bScale * 0.062;
+        const forwardOffset = 0.12 + bScale * 0.048;
+        const zSpread = 0.078 + bScale * 0.022;
+        bustGroup.position.set(forwardOffset, 1.03, 0);
+
+        [-1, 1].forEach((side) => {
+          const contourMesh = safeMesh(new THREE.SphereGeometry(bustRadius, 14, 12), dressMat);
+          contourMesh.scale.set(1.12, 0.94, 0.96);
+          contourMesh.position.set(0, 0, side * zSpread);
+          bustGroup.add(contourMesh);
+
+          if (bScale >= 0.85) {
+            const trimArc = safeMesh(
+              new THREE.TorusGeometry(bustRadius * 0.92, 0.012, 8, 14, Math.PI * 0.85),
+              bScale >= 1.4 ? goldMat : secMat
+            );
+            trimArc.rotation.y = Math.PI / 2;
+            trimArc.rotation.x = -0.35;
+            trimArc.position.set(0.015, 0.025, side * zSpread);
+            bustGroup.add(trimArc);
+          }
+        });
+        charGroup.add(bustGroup);
+
+        // Rok, Apron Maid, & Jubah Belakang
+        const skirtRadius = tag === 'gothic_cv' ? 0.64 : (cat === 'DD' ? 0.45 : 0.52);
+        const skirt = safeMesh(new THREE.ConeGeometry(skirtRadius, 0.56, 18), dressMat);
+        skirt.position.set(0, 0.42, 0);
+        const skirtTrim = safeMesh(new THREE.TorusGeometry(skirtRadius - 0.01, 0.024, 8, 22), goldMat);
+        skirtTrim.rotation.x = Math.PI / 2;
+        skirtTrim.position.set(0, 0.15, 0);
+        charGroup.add(skirt, skirtTrim);
+
+        if (tag.startsWith('maid_') || tag === 'little_maid') {
+          const apron = safeMesh(new THREE.CylinderGeometry(0.24, 0.46, 0.52, 12, 1, true, -Math.PI * 0.35, Math.PI * 0.7), secMat);
+          apron.position.set(0.02, 0.44, 0);
+          apron.rotation.y = Math.PI / 2;
+          charGroup.add(apron);
+        }
+
+        if (['crown', 'knight_cape', 'gothic_horns', 'coat_cv', 'cape_ca', 'pirate_captain'].includes(tag)) {
+          const cape = safeMesh(new THREE.BoxGeometry(0.08, 1.22, 1.32), accentMat);
+          cape.position.set(-0.34, 0.66, 0);
+          cape.rotation.z = -0.26;
+          root.add(cape);
+        }
+
+        // Lengan
+        const armGeo = new THREE.CylinderGeometry(0.055, 0.045, 0.56, 10);
+        const armL = safeMesh(armGeo, skinMat);
+        armL.position.set(0.05, 0.88, 0.34);
+        armL.rotation.x = -0.55;
+        armL.rotation.z = 0.25;
+        const armR = safeMesh(armGeo, skinMat);
+        armR.position.set(0.05, 0.88, -0.34);
+        armR.rotation.x = 0.55;
+        armR.rotation.z = 0.25;
+        charGroup.add(armL, armR);
+
+        // Kaki & Sepatu Ski Hidrodinamik Naval
+        const legGeo = new THREE.CylinderGeometry(0.075, 0.055, 0.78, 10);
+        const legL = safeMesh(legGeo, stockingMat);
+        legL.position.set(0.06, -0.18, 0.14);
+        legL.rotation.z = -0.08;
+        const legR = safeMesh(legGeo, stockingMat);
+        legR.position.set(-0.06, -0.18, -0.14);
+        legR.rotation.z = 0.06;
+
+        const skiLength = (cat === 'BB' || cat === 'BC') ? 0.94 : (cat === 'CV' || cat === 'CVL' ? 0.82 : (cat === 'DD' ? 0.68 : 0.76));
+        const skiWidth = (cat === 'BB' || cat === 'BC' || cat === 'BM') ? 0.16 : (cat === 'DD' ? 0.11 : 0.13);
+
+        [-1, 1].forEach((side) => {
+          const skiGroup = new THREE.Group();
+          skiGroup.position.set(side === 1 ? 0.08 : -0.04, -0.58, side * 0.14);
+          const runner = safeMesh(new THREE.BoxGeometry(skiLength, 0.065, skiWidth), skiMat);
+          const stripe = safeMesh(new THREE.BoxGeometry(skiLength + 0.02, 0.022, skiWidth + 0.015), goldMat);
+          stripe.position.y = 0.025;
+          const tip = safeMesh(new THREE.ConeGeometry(skiWidth * 0.55, 0.24, 6), accentMat);
+          tip.rotation.z = -Math.PI / 2 + 0.35;
+          tip.position.set(skiLength * 0.5 + 0.08, 0.045, 0);
+          skiGroup.add(runner, stripe, tip);
+          charGroup.add(skiGroup);
+        });
+
+        charGroup.add(legL, legR);
+        root.add(charGroup);
+
+        // --- RIGGING KAPAL PER KATEGORI ---
+        const runwayMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.6 });
+        const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35, metalness: 0.75 });
+        const barrelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.88 });
+
+        if (cat === 'CV' || cat === 'CVL') {
+          const span = cat === 'CV' ? 2.45 : 1.85;
+          const deckColor = tag === 'flush_deck' ? 0x334155 : mainColor;
+          const deckMat = new THREE.MeshStandardMaterial({ color: deckColor, roughness: 0.4, metalness: 0.55 });
+
+          [-1, 1].forEach((side) => {
+            const wp = new THREE.Group();
+            wp.position.set(-0.20, 0.78, side * 0.42);
+            wp.rotation.y = side * (tag === 'swept_deck' ? -0.40 : -0.28);
+            wp.rotation.x = side * 0.15;
+            wp.rotation.z = -0.10;
+
+            const deck = safeMesh(new THREE.BoxGeometry(cat === 'CV' ? 0.96 : 0.76, 0.08, span), deckMat);
+            deck.position.set(0, 0, side * (span * 0.48));
+            const runway = safeMesh(new THREE.BoxGeometry(cat === 'CV' ? 0.58 : 0.46, 0.09, span * 0.92), runwayMat);
+            runway.position.set(0, 0.005, side * (span * 0.48));
+            const rim = safeMesh(new THREE.BoxGeometry(cat === 'CV' ? 0.98 : 0.78, 0.03, span + 0.02), goldMat);
+            rim.position.set(0, 0.035, side * (span * 0.48));
+            wp.add(deck, runway, rim);
+
+            if (tag === 'biplane_deck') {
+              const lowerDeck = safeMesh(new THREE.BoxGeometry(0.76, 0.055, span * 0.8), deckMat);
+              lowerDeck.position.set(-0.08, -0.24, side * (span * 0.40));
+              wp.add(lowerDeck);
+            }
+            root.add(wp);
+          });
+
+        } else if (cat === 'BM') {
+          [-1, 1].forEach((side) => {
+            const pontoon = safeMesh(new THREE.BoxGeometry(0.92, 0.50, 0.54), steelMat);
+            pontoon.position.set(-0.16, 0.46, side * 0.72);
+            const band = safeMesh(new THREE.BoxGeometry(0.94, 0.07, 0.56), goldMat);
+            band.position.set(-0.16, 0.64, side * 0.72);
+            root.add(pontoon, band);
+          });
+          const bigTurret = safeMesh(new THREE.BoxGeometry(0.68, 0.34, 0.68), steelMat);
+          bigTurret.position.set(-0.24, 1.02, 0);
+          root.add(bigTurret);
+          [-0.14, 0.14].forEach((bz) => {
+            const b = safeMesh(new THREE.CylinderGeometry(0.042, 0.052, 0.98, 10), barrelMat);
+            b.rotation.z = -Math.PI / 2 + 0.14;
+            b.position.set(0.46, 1.06, bz);
+            root.add(b);
+          });
+
+        } else if (cat === 'DD') {
+          const hullMat = new THREE.MeshStandardMaterial({ color: mainColor, roughness: 0.35, metalness: 0.72 });
+          const torpMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.25, metalness: 0.85 });
+
+          if (tag === 'meta_aura') {
+            [-1, 1].forEach((side) => {
+              const auraWing = safeMesh(new THREE.BoxGeometry(0.55, 0.04, 0.75), new THREE.MeshBasicMaterial({ color: accentColor }));
+              auraWing.position.set(-0.32, 0.90, side * 0.95);
+              auraWing.rotation.y = side * -0.35;
+              root.add(auraWing);
+            });
+          }
+
+          [-1, 1].forEach((side) => {
+            const ddRig = new THREE.Group();
+            ddRig.position.set(-0.14, 0.46, side * 0.52);
+
+            const hull = safeMesh(new THREE.BoxGeometry(0.76, 0.34, 0.28), hullMat);
+            const goldTrim = safeMesh(new THREE.BoxGeometry(0.78, 0.05, 0.30), goldMat);
+            goldTrim.position.y = 0.12;
+            ddRig.add(hull, goldTrim);
+
+            [-0.075, -0.025, 0.025, 0.075].forEach((tz) => {
+              const tube = safeMesh(new THREE.CylinderGeometry(0.018, 0.018, 0.46, 8), torpMat);
+              tube.rotation.z = -Math.PI / 2;
+              tube.position.set(0.08, 0.22, tz);
+              ddRig.add(tube);
+            });
+
+            const ddTurret = safeMesh(new THREE.BoxGeometry(0.26, 0.12, 0.22), steelMat);
+            ddTurret.position.set(-0.16, 0.23, 0);
+            ddRig.add(ddTurret);
+
+            [-0.045, 0.045].forEach((bz) => {
+              const barrel = safeMesh(new THREE.CylinderGeometry(0.014, 0.018, 0.42, 8), barrelMat);
+              barrel.rotation.z = -Math.PI / 2 + 0.10;
+              barrel.position.set(0.10, 0.25, bz);
+              ddRig.add(barrel);
+            });
+
+            root.add(ddRig);
+          });
+
+        } else {
+          const isHeavy = cat === 'BB' || cat === 'BC';
+          const hullLen = cat === 'BC' ? 1.38 : (isHeavy ? 1.18 : (cat === 'CA' ? 1.02 : 0.88));
+          const hullW = isHeavy ? 0.62 : (cat === 'CA' ? 0.46 : 0.36);
+          const zOff = isHeavy ? 0.82 : (cat === 'CA' ? 0.70 : 0.60);
+          const cName = String(k.className || '');
+          const barrelsPerTurret = (tag === 'triple_16' || tag === 'sloped_armor' || tag === 'pirate_captain' || cName.includes('Town') || cName.includes('Crown') || cName.includes('Neptune') || cName.includes('Plymouth')) ? 3 : 2;
+          const hullMat = new THREE.MeshStandardMaterial({ color: mainColor, roughness: 0.35, metalness: 0.72 });
+
+          if (tag === 'winged_rig' || tag === 'cat_ears_wings' || tag === 'maid_wings' || tag === 'little_cat') {
+            [-1, 1].forEach((side) => {
+              const wing = safeMesh(new THREE.BoxGeometry(0.66, 0.05, 0.92), tag === 'maid_wings' ? secMat : hullMat);
+              wing.position.set(-0.36, 0.84, side * 1.15);
+              wing.rotation.y = side * -0.32;
+              wing.rotation.x = side * 0.15;
+              root.add(wing);
+            });
+          }
+
+          [-1, 1].forEach((side) => {
+            const rigSide = new THREE.Group();
+            rigSide.position.set(-0.16, 0.54, side * zOff);
+
+            const hull = safeMesh(new THREE.BoxGeometry(hullLen, isHeavy ? 0.64 : 0.46, hullW), hullMat);
+            const goldStripe = safeMesh(new THREE.BoxGeometry(hullLen + 0.02, 0.08, hullW + 0.02), goldMat);
+            goldStripe.position.y = isHeavy ? 0.23 : 0.16;
+            rigSide.add(hull, goldStripe);
+
+            const turretPositions = tag.includes('allforward')
+              ? [{ x: 0.36, y: 0.44 }, { x: 0.06, y: 0.60 }]
+              : [{ x: -0.08, y: isHeavy ? 0.44 : 0.32 }, { x: 0.20, y: -0.12 }];
+
+            turretPositions.forEach((tp) => {
+              const turret = safeMesh(new THREE.BoxGeometry(isHeavy ? 0.44 : 0.34, isHeavy ? 0.22 : 0.15, hullW * 0.74), steelMat);
+              turret.position.set(tp.x, tp.y, 0);
+              rigSide.add(turret);
+
+              const offsets = barrelsPerTurret === 3 ? [-0.085, 0, 0.085] : [-0.065, 0.065];
+              offsets.forEach((bz) => {
+                const barrel = safeMesh(new THREE.CylinderGeometry(isHeavy ? 0.026 : 0.018, isHeavy ? 0.032 : 0.023, isHeavy ? 0.70 : 0.54, 8), barrelMat);
+                barrel.rotation.z = -Math.PI / 2 + 0.11;
+                barrel.position.set(tp.x + (isHeavy ? 0.48 : 0.36), tp.y + 0.03, bz);
+                rigSide.add(barrel);
+              });
+            });
+
+            root.add(rigSide);
+          });
+        }
+
+        if (k.isLittle) {
+          root.scale.set(0.78, 0.78, 0.78);
+          root.position.y = -0.13;
+        }
+      } catch (meshErr) {
+        console.warn('Peringatan konstruksi mesh Kansen:', k.id, meshErr);
+      }
+
+      return root;
+    }
+
+    function ensureKansenMesh(id) {
+      if (!kansenPivot || !KANSEN_ROSTER[id]) return null;
+      if (!kansenModels[id]) {
+        const built = buildKansenMesh(KANSEN_ROSTER[id]);
+        kansenModels[id] = built;
+        kansenPivot.add(built);
+      }
+      return kansenModels[id];
+    }
+
+    // =========================================================
+    // 5. LAUTAN 3D BERGELOMBANG & 600 PARTIKEL ALIRAN / V-WAKE
+    // =========================================================
+    function initOceanSurface() {
+      oceanGeo = new THREE.PlaneGeometry(24, 24, 40, 40);
+      oceanGeo.rotateX(-Math.PI / 2);
+
+      const posAttr = oceanGeo.attributes.position;
+      oceanBaseY = new Float32Array(posAttr.count);
+      for (let i = 0; i < posAttr.count; i++) {
+        oceanBaseY[i] = posAttr.getY(i);
+      }
+
+      const oceanMat = new THREE.MeshPhongMaterial({
+        color: 0x0284c7,
+        emissive: 0x082f49,
+        specular: 0x38bdf8,
+        shininess: 65,
+        flatShading: true,
+        transparent: true,
+        opacity: 0.90
+      });
+
+      oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+      oceanMesh.position.set(-1.5, -0.42, 0);
+      scene.add(oceanMesh);
+    }
+
+    function updateOceanWaves() {
+      if (!oceanMesh || !oceanMesh.visible || !oceanGeo || !oceanBaseY) return;
+      const sea = getSeaStateParams();
+      const speedMult = simState.cruiseKnots / 28;
+      const posAttr = oceanGeo.attributes.position;
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+        const w1 = Math.sin(vx * 1.1 + simState.time * sea.waveSpeed * speedMult) * sea.waveAmp;
+        const w2 = Math.cos(vz * 1.3 + simState.time * (sea.waveSpeed * 0.8)) * (sea.waveAmp * 0.65);
+        posAttr.setY(i, oceanBaseY[i] + w1 + w2);
+      }
+      posAttr.needsUpdate = true;
+      oceanGeo.computeVertexNormals();
+    }
+
+    function initParticles() {
+      const geometry = new THREE.BufferGeometry();
+      particlePositions = new Float32Array(PARTICLE_COUNT * 3);
+      particleColors = new Float32Array(PARTICLE_COUNT * 3);
+      particleVelocities = new Float32Array(PARTICLE_COUNT);
+      particleMeta = [];
+
+      // 380 partikel pertama: Aliran udara permukaan; 220 partikel terakhir: Buih Kelvin V-Wake
+      const airSplit = 380;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const isWake = i >= airSplit;
+        if (isWake) {
+          const side = i % 2 === 0 ? 1 : -1;
+          const progress = Math.random();
+          particlePositions[i * 3] = 0.25 - progress * 8.2;
+          particlePositions[i * 3 + 1] = -0.37 + Math.random() * 0.06;
+          particlePositions[i * 3 + 2] = side * (0.14 + progress * 1.75);
+          particleVelocities[i] = 0.85 + Math.random() * 0.35;
+          particleMeta.push({ isWake: true, side, spreadRate: 0.28 + Math.random() * 0.30, phase: Math.random() * 6.28 });
+          particleColors[i * 3] = 0.82;
+          particleColors[i * 3 + 1] = 0.96;
+          particleColors[i * 3 + 2] = 1.0;
+        } else {
+          const x = 5.8 - Math.random() * 12.6;
+          const y = -0.20 + Math.random() * 2.85;
+          const z = (Math.random() - 0.5) * 6.2;
+          particlePositions[i * 3] = x;
+          particlePositions[i * 3 + 1] = y;
+          particlePositions[i * 3 + 2] = z;
+          particleVelocities[i] = 0.85 + Math.random() * 0.35;
+          particleMeta.push({ isWake: false, baseY: y, baseZ: z, phase: Math.random() * 6.28 });
+          particleColors[i * 3] = 0.22;
+          particleColors[i * 3 + 1] = 0.74;
+          particleColors[i * 3 + 2] = 0.97;
+        }
+      }
+
+      geometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+      geometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+      const material = new THREE.PointsMaterial({
+        size: 0.09,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.88,
+        blending: THREE.AdditiveBlending
+      });
+
+      particleSystem = new THREE.Points(geometry, material);
+      scene.add(particleSystem);
+    }
+
+    function updateParticles(dt) {
+      if (!particleSystem || !particlePositions || !particleColors) return;
+      const k = KANSEN_ROSTER[simState.selectedId];
+      const p = k.aero;
+      const isCV = k.cat === 'CV' || k.cat === 'CVL';
+
+      const speedScale = (simState.cruiseKnots / 28) * 4.8 * dt;
+      const massFactor = Math.min(1.45, Math.max(0.65, k.massTon / 22000));
+      const obsHalfZ = p.wingSpanZ;
+      const obsHalfY = p.bodyHeightY;
+      const bScale = p.bustScale;
+      const trimWakeBoost = Math.max(0.75, 1.0 - simState.trimAngleDeg * 0.04);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const idx = i * 3;
+        const meta = particleMeta[i];
+        let x = particlePositions[idx];
+        let y = particlePositions[idx + 1];
+        let z = particlePositions[idx + 2];
+
+        if (meta.isWake) {
+          x -= speedScale * particleVelocities[i];
+          z += meta.side * meta.spreadRate * massFactor * trimWakeBoost * speedScale * 0.65;
+          const distBehind = Math.max(0, 0.3 - x);
+          y = -0.38 + Math.sin(simState.time * 6 + meta.phase) * 0.03 + (distBehind < 1.2 ? 0.08 * massFactor * trimWakeBoost : 0);
+
+          if (x < -8.2) {
+            x = 0.35 + (Math.random() - 0.5) * 0.25;
+            z = meta.side * (0.14 + Math.random() * 0.12);
+            y = -0.36;
+          }
+          particlePositions[idx] = x;
+          particlePositions[idx + 1] = y;
+          particlePositions[idx + 2] = z;
+
+          const fade = Math.max(0.3, 1 - distBehind / 8.5);
+          particleColors[idx] = 0.55 + 0.42 * fade;
+          particleColors[idx + 1] = 0.88 + 0.11 * fade;
+          particleColors[idx + 2] = 1.0;
+          continue;
+        }
+
+        let vx = -speedScale * particleVelocities[i];
+        let vy = 0;
+        let vz = 0;
+        let state = 0;
+
+        // Defleksi di sekitar bustGroup / upper torso
+        const chestY = 1.03 * k.sizeScale;
+        const chestFrontX = (0.36 + bScale * 0.08) * k.sizeScale;
+        if (Math.abs(z) < (0.34 + bScale * 0.08) * k.sizeScale && (x - chestFrontX) > -0.25 && (x - chestFrontX) < (0.45 + bScale * 0.14) && Math.abs(y - chestY) < (0.28 + bScale * 0.10)) {
+          vy += ((y - chestY) >= 0 ? 1 : -1) * (0.022 + bScale * 0.028) * speedScale;
+          vz += (z >= 0 ? 1 : -1) * (0.015 + bScale * 0.018) * speedScale;
+          state = bScale >= 1.15 ? 1 : 0;
+        }
+
+        // Defleksi di sekitar rigging & lambung
+        if (x < 1.6 && x > -4.6 && Math.abs(z) < obsHalfZ + 0.30 && Math.abs(y - 0.55) < obsHalfY + 0.25) {
+          if (isCV) {
+            if (x > -1.0) {
+              vy += (y >= 0.72 ? 1 : -1) * 0.032 * speedScale;
+              vx *= 1.08;
+              state = 1;
+            } else {
+              vy -= 0.026 * speedScale;
+              state = 1;
+            }
+          } else {
+            const dragSeverity = Math.min(1.25, (p.cd0Upright + p.torsoCdPenalty) / 0.82);
+            if (x > -0.9) {
+              vz += (z >= 0 ? 1 : -1) * 0.048 * dragSeverity * speedScale;
+              vy += (y >= 0.55 ? 1 : -1) * 0.038 * dragSeverity * speedScale;
+              vx *= 0.78;
+              state = 1;
+            } else {
+              vy += Math.sin(simState.time * 9 + meta.phase + x * 3) * 0.055 * dragSeverity;
+              vz += Math.cos(simState.time * 8 + meta.phase) * 0.055 * dragSeverity;
+              vx *= 0.78;
+              state = 2;
+            }
+          }
+        } else {
+          vy += (meta.baseY - y) * 0.022;
+          vz += (meta.baseZ - z) * 0.022;
+        }
+
+        x += vx;
+        y += vy;
+        z += vz;
+
+        if (y < -0.26) {
+          y = -0.26 + Math.random() * 0.05;
+          vy = Math.abs(vy) * 0.5;
+        }
+
+        if (x < -6.8) {
+          x = 5.8 + Math.random() * 0.8;
+          y = meta.baseY;
+          z = meta.baseZ;
+          state = 0;
+        }
+
+        particlePositions[idx] = x;
+        particlePositions[idx + 1] = y;
+        particlePositions[idx + 2] = z;
+
+        if (state === 0) {
+          particleColors[idx] = 0.22;
+          particleColors[idx + 1] = 0.74;
+          particleColors[idx + 2] = 0.97;
+        } else if (state === 1) {
+          particleColors[idx] = 0.20;
+          particleColors[idx + 1] = 0.85;
+          particleColors[idx + 2] = 0.55;
+        } else {
+          particleColors[idx] = 0.96;
+          particleColors[idx + 1] = 0.25;
+          particleColors[idx + 2] = 0.37;
+        }
+      }
+
+      particleSystem.geometry.attributes.position.needsUpdate = true;
+      particleSystem.geometry.attributes.color.needsUpdate = true;
+    }
+
+    // =========================================================
+    // 6. FALLBACK CANVAS 2D WIND & WAVE TUNNEL VISUALIZER
+    //    (Menjamin kanvas TIDAK PERNAH hitam kosong jika WebGL diblokir)
+    // =========================================================
+    function initCanvas2DFallback(reasonMsg) {
+      container = document.getElementById('three-container');
+      if (!container) return;
+
+      simState.renderMode = 'canvas2d';
+      fallback2DCanvas = document.createElement('canvas');
+      fallback2DCanvas.className = 'w-full h-full block';
+      container.appendChild(fallback2DCanvas);
+      fallback2DCtx = fallback2DCanvas.getContext('2d');
+
+      fallback2DParticles = [];
+      for (let i = 0; i < 120; i++) {
+        fallback2DParticles.push({
+          x: Math.random(),
+          y: 0.14 + Math.random() * 0.56,
+          speed: 0.7 + Math.random() * 0.6,
+          isWake: i >= 85,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      setElText('hud-mode-label', 'TANGKI UJI HYDRO-AERO 2D TACTICAL • 127 KAPAL ROYAL NAVY');
+      setElText('viewport-hint', 'Mode 2D Interaktif Aktif (Kompatibilitas WebView)');
+      setElText('renderer-engine-tag', 'v7.1 • 2D Hydro-Aero Guard');
+
+      onWindowResize();
+      hideCanvasLoading();
+      console.info('Beralih otomatis ke Canvas 2D Visualizer:', reasonMsg || 'WebGL fallback');
+    }
+
+    function draw2DArrow(ctx, x1, y1, x2, y2, color, label) {
+      const headLen = 9;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.fillText(label, x2 + (x2 >= x1 ? 6 : -54), y2 + (y2 < y1 ? -5 : 4));
+      ctx.restore();
+    }
+
+    function renderCanvas2DFallback(dt) {
+      if (!fallback2DCtx || !fallback2DCanvas) return;
+      const ctx = fallback2DCtx;
+      const w = fallback2DCanvas.width;
+      const h = fallback2DCanvas.height;
+      if (w <= 0 || h <= 0) return;
+
+      const k = KANSEN_ROSTER[simState.selectedId];
+      const ha = calculateHydroAero();
+      const sea = getSeaStateParams();
+      const waterY = h * 0.72;
+
+      // Latar terowongan angin & laut
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, waterY);
+      skyGrad.addColorStop(0, '#070d19');
+      skyGrad.addColorStop(1, '#0c2340');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, w, waterY);
+
+      // Grid terowongan angin halus
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 42) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, waterY);
+        ctx.stroke();
+      }
+      for (let gy = 30; gy < waterY; gy += 42) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Permukaan ombak laut dinamis
+      const seaGrad = ctx.createLinearGradient(0, waterY - 12, 0, h);
+      seaGrad.addColorStop(0, '#0284c7');
+      seaGrad.addColorStop(0.3, '#0369a1');
+      seaGrad.addColorStop(1, '#05182b');
+      ctx.fillStyle = seaGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let sx = 0; sx <= w; sx += 12) {
+        const waveOffset = Math.sin(sx * 0.025 + simState.time * sea.waveSpeed * (simState.cruiseKnots / 28)) * (sea.waveAmp * 52);
+        ctx.lineTo(sx, waterY + waveOffset);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Posisi karakter Kansen di tengah tangki
+      const cx = w * 0.50;
+      const heave = Math.sin(simState.time * sea.waveSpeed * (simState.cruiseKnots / 28)) * (sea.waveAmp * 26);
+      const liftOffset = (ha.skiReliefPct / 100) * 14;
+      const cy = waterY - 18 + heave - liftOffset;
+      const scale = (k.isLittle ? 0.78 : 1.0) * Math.min(1.15, Math.max(0.82, w / 650));
+
+      // Partikel aliran udara & buih Kelvin wake
+      const flowSpeed = (simState.cruiseKnots / 28) * 0.42 * dt;
+      fallback2DParticles.forEach((pt) => {
+        pt.x -= flowSpeed * pt.speed;
+        if (pt.isWake) {
+          if (pt.x < 0.04 || pt.x > 0.52) {
+            pt.x = 0.48 + Math.random() * 0.04;
+            pt.y = 0.72 + (Math.random() - 0.5) * 0.02;
+          }
+          const px = pt.x * w;
+          const dist = Math.max(0, 0.50 - pt.x);
+          const py = waterY + dist * 46 * Math.sin(pt.phase) + Math.sin(simState.time * 8 + pt.phase) * 3;
+          ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+          ctx.fillRect(px, py, 5, 2.2);
+        } else {
+          if (pt.x < 0) {
+            pt.x = 1.02;
+            pt.y = 0.14 + Math.random() * 0.54;
+          }
+          const px = pt.x * w;
+          let py = pt.y * h;
+          const nearBodyX = Math.abs(px - cx) < 85 * scale;
+          const nearBodyY = Math.abs(py - (cy - 45 * scale)) < 68 * scale;
+          let color = 'rgba(56, 189, 248, 0.82)';
+
+          if (nearBodyX && nearBodyY) {
+            py += (py < cy - 45 * scale ? -16 : 12) * scale;
+            color = 'rgba(52, 211, 153, 0.92)';
+          } else if (px < cx - 35 * scale && px > cx - 170 * scale && nearBodyY) {
+            py += Math.sin(simState.time * 12 + pt.phase) * 8;
+            color = 'rgba(244, 63, 94, 0.85)';
+          }
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + 18, py);
+          ctx.stroke();
+        }
+      });
+
+      // Gambar siluet Kansen Chibi & Rigging Kapal
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-simState.trimAngleDeg * (Math.PI / 180) * 0.85);
+      ctx.scale(scale, scale);
+
+      const mainHex = hexIntToCss(k.colors.mainColor);
+      const hairHex = hexIntToCss(k.colors.hairColor);
+      const secHex = hexIntToCss(k.colors.secColor);
+      const accHex = hexIntToCss(k.colors.accentColor);
+
+      // Rigging belakang
+      ctx.fillStyle = mainHex;
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 2;
+      if (k.cat === 'CV' || k.cat === 'CVL') {
+        ctx.fillRect(-78, -56, 68, 12);
+        ctx.strokeRect(-78, -56, 68, 12);
+      } else {
+        ctx.fillRect(-58, -42, 52, 26);
+        ctx.strokeRect(-58, -42, 52, 26);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(-14, -39, 34, 4);
+        ctx.fillRect(-14, -31, 34, 4);
+      }
+
+      // Sepatu ski naval
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-26, 8, 56, 7);
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(-26, 7, 56, 2);
+
+      // Kaki & Rok
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-8, -22, 7, 30);
+      ctx.fillRect(3, -22, 7, 30);
+
+      ctx.fillStyle = mainHex;
+      ctx.beginPath();
+      ctx.moveTo(-14, -48);
+      ctx.lineTo(14, -48);
+      ctx.lineTo(24, -20);
+      ctx.lineTo(-24, -20);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#eab308';
+      ctx.stroke();
+
+      // Torso & Bulge Profile
+      ctx.fillStyle = mainHex;
+      ctx.fillRect(-11, -74, 22, 26);
+      const bulgeR = 4 + k.aero.bustScale * 4.5;
+      ctx.beginPath();
+      ctx.arc(11, -63, bulgeR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rambut & Kepala
+      ctx.fillStyle = hairHex;
+      ctx.beginPath();
+      ctx.arc(-4, -92, 19, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe4d6';
+      ctx.beginPath();
+      ctx.arc(2, -92, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = accHex;
+      ctx.beginPath();
+      ctx.arc(11, -92, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Aksen topi/mahkota
+      ctx.fillStyle = secHex;
+      ctx.fillRect(-14, -110, 30, 5);
+      ctx.restore();
+
+      // Panah Vektor Gaya jika aktif
+      if (simState.showVectors) {
+        const tLen = Math.min(115, 42 + (ha.totalDragKN / 45) * 65);
+        const lLen = Math.min(95, 36 + (ha.liftKN / 12) * 55);
+        draw2DArrow(ctx, cx + 32, cy - 35, cx + 32 + tLen, cy - 35, '#38bdf8', 'Thrust');
+        draw2DArrow(ctx, cx, cy - 95, cx, cy - 95 - lLen, '#34d399', 'Lift');
+        draw2DArrow(ctx, cx - 45, cy - 42, cx - 45 - tLen, cy - 42, '#f43f5e', 'Drag');
+      }
+    }
+
+    // =========================================================
+    // 7. THREE.JS SCENE, VEKTOR GAYA & KONTROL ORBIT 360°
+    // =========================================================
+    function showCanvasMessage(msg, isError) {
+      const overlay = document.getElementById('canvas-loading');
+      const txt = document.getElementById('loading-text');
+      if (overlay) overlay.classList.remove('hidden');
+      if (txt) {
+        txt.textContent = msg;
+        txt.className = isError
+          ? 'text-xs font-mono text-rose-300 max-w-md leading-relaxed'
+          : 'text-xs font-mono text-sky-300 max-w-md leading-relaxed';
+      }
+    }
+
+    function hideCanvasLoading() {
+      const overlay = document.getElementById('canvas-loading');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function initThreeScene() {
+      container = document.getElementById('three-container');
+      if (!container) return false;
+
+      if (typeof THREE === 'undefined') {
+        initCanvas2DFallback('THREE tidak tersedia');
+        return true;
+      }
+
+      const rect = container.getBoundingClientRect();
+      const width = Math.floor(rect.width || container.clientWidth || 0);
+      const height = Math.floor(rect.height || container.clientHeight || 0);
+
+      if (width <= 0 || height <= 0) {
+        return false;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: false,
+          powerPreference: 'default',
+          failIfMajorPerformanceCaveat: false
+        });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setClearColor(0x070d19, 1);
+
+        const canvasEl = renderer.domElement;
+        canvasEl.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          simState.isContextLost = true;
+          showCanvasMessage('Konteks grafis WebGL 3D terputus sementara oleh sistem. Memulihkan tampilan...', true);
+        }, false);
+
+        canvasEl.addEventListener('webglcontextrestored', () => {
+          simState.isContextLost = false;
+          hideCanvasLoading();
+          onWindowResize();
+        }, false);
+
+        container.appendChild(canvasEl);
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070d19, 0.042);
+
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        updateCameraPosition();
+
+        // Pencahayaan Tiga Arah
+        scene.add(new THREE.AmbientLight(0x94a3b8, 0.92));
+        scene.add(new THREE.HemisphereLight(0x7dd3fc, 0x082f49, 0.68));
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.25);
+        keyLight.position.set(5, 8, 6);
+        scene.add(keyLight);
+
+        const bounceLight = new THREE.DirectionalLight(0x38bdf8, 0.75);
+        bounceLight.position.set(-4, -3, 5);
+        scene.add(bounceLight);
+
+        initOceanSurface();
+
+        kansenPivot = new THREE.Group();
+        kansenPivot.position.set(0, 0.18, 0);
+        scene.add(kansenPivot);
+
+        // Lazy-build & cache: hanya bangun mesh kapal aktif saat startup agar super cepat
+        const initialMesh = ensureKansenMesh(simState.selectedId);
+        if (initialMesh) initialMesh.visible = true;
+
+        thrustArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0.85, 0.65, 0), 1.4, 0x38bdf8, 0.26, 0.16);
+        liftArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 1.95, 0), 1.2, 0x34d399, 0.26, 0.16);
+        dragArrow = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(-0.95, 0.85, 0), 1.4, 0xf43f5e, 0.26, 0.16);
+        scene.add(thrustArrow, liftArrow, dragArrow);
+
+        initParticles();
+        setupOrbitControls(canvasEl);
+
+        // Render frame perdana langsung sebelum menutup overlay loading
+        renderer.render(scene, camera);
+        simState.renderMode = 'webgl';
+        hideCanvasLoading();
+        return true;
+      } catch (err) {
+        initCanvas2DFallback(err && err.message);
+        return true;
+      }
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      const sinPhi = Math.sin(camOrbit.phi);
+      camera.position.set(
+        camOrbit.targetX + camOrbit.radius * sinPhi * Math.cos(camOrbit.theta),
+        camOrbit.targetY + camOrbit.radius * Math.cos(camOrbit.phi),
+        camOrbit.targetZ + camOrbit.radius * sinPhi * Math.sin(camOrbit.theta)
+      );
+      camera.lookAt(camOrbit.targetX, camOrbit.targetY, camOrbit.targetZ);
+    }
+
+    function resetCamera() {
+      if (!camera) return;
+      camOrbit.theta = 0.58;
+      camOrbit.phi = 1.24;
+      camOrbit.radius = 8.2;
+      updateCameraPosition();
+    }
+
+    function onWindowResize() {
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      const width = Math.floor(rect.width || container.clientWidth || 0);
+      const height = Math.floor(rect.height || container.clientHeight || 0);
+      if (width <= 0 || height <= 0) return;
+
+      if (simState.renderMode === 'canvas2d' && fallback2DCanvas) {
+        fallback2DCanvas.width = width;
+        fallback2DCanvas.height = height;
+        return;
+      }
+
+      if (!camera || !renderer) return;
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+      renderer.setSize(width, height);
+    }
+
+    function setupOrbitControls(domEl) {
+      if (!domEl || !camera) return;
+      let prevTouchDist = 0;
+
+      domEl.addEventListener('mousedown', (e) => {
+        camOrbit.isDragging = true;
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!camOrbit.isDragging || !camera) return;
+        const dx = e.clientX - camOrbit.prevX;
+        const dy = e.clientY - camOrbit.prevY;
+        camOrbit.prevX = e.clientX;
+        camOrbit.prevY = e.clientY;
+        camOrbit.theta -= dx * 0.008;
+        camOrbit.phi = Math.max(0.25, Math.min(Math.PI * 0.48, camOrbit.phi - dy * 0.008));
+        updateCameraPosition();
+      });
+
+      window.addEventListener('mouseup', () => { camOrbit.isDragging = false; });
+
+      domEl.addEventListener('wheel', (e) => {
+        if (!camera) return;
+        e.preventDefault();
+        camOrbit.radius = Math.max(3.6, Math.min(16, camOrbit.radius + e.deltaY * 0.006));
+        updateCameraPosition();
+      }, { passive: false });
+
+      domEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          camOrbit.isDragging = true;
+          camOrbit.prevX = e.touches[0].clientX;
+          camOrbit.prevY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          camOrbit.isDragging = false;
+          prevTouchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      domEl.addEventListener('touchmove', (e) => {
+        if (!camera) return;
+        if (e.touches.length === 1 && camOrbit.isDragging) {
+          const dx = e.touches[0].clientX - camOrbit.prevX;
+          const dy = e.touches[0].clientY - camOrbit.prevY;
+          camOrbit.prevX = e.touches[0].clientX;
+          camOrbit.prevY = e.touches[0].clientY;
+          camOrbit.theta -= dx * 0.009;
+          camOrbit.phi = Math.max(0.25, Math.min(Math.PI * 0.48, camOrbit.phi - dy * 0.009));
+          updateCameraPosition();
+        } else if (e.touches.length === 2) {
+          const dist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (prevTouchDist > 0) {
+            camOrbit.radius = Math.max(3.6, Math.min(16, camOrbit.radius - (dist - prevTouchDist) * 0.02));
+            updateCameraPosition();
+          }
+          prevTouchDist = dist;
+        }
+      }, { passive: true });
+
+      domEl.addEventListener('touchend', () => {
+        camOrbit.isDragging = false;
+        prevTouchDist = 0;
+      });
+    }
+
+    // =========================================================
+    // 8. UI KATALOG, FILTER KATEGORI, DROPDOWN & TELEMETRI
+    // =========================================================
+    function syncDynamicCategoryLabels() {
+      const total = CATEGORY_COUNTS.ALL;
+      setElText('header-roster-badge', `ROSTER: ${total} / 127 KAPAL ROYAL NAVY (100.0% LENGKAP!)`);
+      setElText('header-sub-summary', `Gelombang 1–7 Lengkap: BB/BC (${CATEGORY_COUNTS.BB_BC}), CV/CVL (${CATEGORY_COUNTS.CV_CVL}), CA (${CATEGORY_COUNTS.CA}), CL (${CATEGORY_COUNTS.CL}), DD (${CATEGORY_COUNTS.DD}) & BM (${CATEGORY_COUNTS.BM})`);
+      setElHTML('roster-progress-text', `Progress Wiki: <strong>${total} / 127</strong> Unit (100.0% Selesai)`);
+
+      setElText('filter-ALL', `Semua (${CATEGORY_COUNTS.ALL})`);
+      setElText('filter-BB_BC', `BB/BC (${CATEGORY_COUNTS.BB_BC})`);
+      setElText('filter-CV_CVL', `CV/CVL (${CATEGORY_COUNTS.CV_CVL})`);
+      setElText('filter-CA', `CA (${CATEGORY_COUNTS.CA})`);
+      setElText('filter-CL', `CL (${CATEGORY_COUNTS.CL})`);
+      setElText('filter-DD', `DD (${CATEGORY_COUNTS.DD})`);
+      setElText('filter-BM', `BM (${CATEGORY_COUNTS.BM})`);
+    }
+
+    function populateDropdowns() {
+      const optionsHtml = Object.values(KANSEN_ROSTER)
+        .map((k) => `<option value="${k.id}">[${k.cat}] ${k.fullName} — ${k.maxKnots} kn</option>`)
+        .join('');
+
+      const sel1 = document.getElementById('kansen-select');
+      const sel2 = document.getElementById('header-kansen-select');
+      if (sel1) { sel1.innerHTML = optionsHtml; sel1.value = simState.selectedId; }
+      if (sel2) { sel2.innerHTML = optionsHtml; sel2.value = simState.selectedId; }
+    }
+
+    function renderRosterGrid() {
+      const gridEl = document.getElementById('roster-grid');
+      if (!gridEl) return;
+
+      const q = simState.searchQuery.trim().toLowerCase();
+      const list = Object.values(KANSEN_ROSTER).filter((k) => {
+        const matchesCat = simState.activeFilter === 'ALL' ||
+          (simState.activeFilter === 'BB_BC' && (k.cat === 'BB' || k.cat === 'BC')) ||
+          (simState.activeFilter === 'CV_CVL' && (k.cat === 'CV' || k.cat === 'CVL')) ||
+          (simState.activeFilter === 'CA' && k.cat === 'CA') ||
+          (simState.activeFilter === 'CL' && k.cat === 'CL') ||
+          (simState.activeFilter === 'DD' && k.cat === 'DD') ||
+          (simState.activeFilter === 'BM' && k.cat === 'BM');
+        const matchesSearch = !q ||
+          k.name.toLowerCase().includes(q) ||
+          k.fullName.toLowerCase().includes(q) ||
+          k.className.toLowerCase().includes(q) ||
+          k.cat.toLowerCase().includes(q) ||
+          k.tierLabel.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+
+      setElText('roster-count', `${list.length} Unit Ditampilkan`);
+
+      if (list.length === 0) {
+        gridEl.innerHTML = `<div class="col-span-full py-4 text-center text-xs text-slate-400">Tidak ada kapal yang cocok dengan "${simState.searchQuery}".</div>`;
+        return;
+      }
+
+      gridEl.innerHTML = list.map((k) => {
+        const isSelected = k.id === simState.selectedId;
+        const borderClass = isSelected
+          ? 'border-amber-400 bg-amber-500/15 shadow-md shadow-amber-500/10'
+          : 'border-slate-800 bg-slate-950/80 hover:border-slate-700';
+        const badgeColor = (k.cat === 'CV' || k.cat === 'CVL')
+          ? 'bg-sky-500/20 text-sky-300'
+          : (k.cat === 'CA' ? 'bg-orange-500/20 text-orange-300'
+            : (k.cat === 'CL' ? 'bg-emerald-500/20 text-emerald-300'
+              : (k.cat === 'DD' ? 'bg-cyan-500/20 text-cyan-300'
+                : (k.cat === 'BM' ? 'bg-purple-500/20 text-purple-300' : 'bg-amber-500/20 text-amber-300'))));
+
+        return `
+          <button onclick="selectKansen('${k.id}')" class="text-left p-2.5 rounded-xl border ${borderClass} transition flex flex-col justify-between gap-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-bold text-xs text-white truncate">${k.name}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded ${badgeColor} shrink-0">${k.cat}</span>
+            </div>
+            <div class="flex items-center justify-between gap-1 text-[10px] text-slate-400">
+              <span class="truncate">${k.className}</span>
+              <span class="text-pink-300/90 font-mono shrink-0">${k.tierLabel.replace(' Bulge', '')}</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-mono text-sky-400">
+              <span>${k.maxKnots} kn</span>
+              <span class="text-slate-400">${(k.massTon / 1000).toFixed(2)}k t</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterRoster(cat) {
+      simState.activeFilter = cat;
+      ['ALL', 'BB_BC', 'CV_CVL', 'CA', 'CL', 'DD', 'BM'].forEach((key) => {
+        const btn = document.getElementById(`filter-${key}`);
+        if (!btn) return;
+        btn.className = key === cat
+          ? 'px-2.5 py-1 rounded-lg font-semibold bg-sky-400 text-slate-950 transition'
+          : 'px-2.5 py-1 rounded-lg font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+      });
+      renderRosterGrid();
+    }
+
+    function onSearchRoster(val) {
+      simState.searchQuery = val;
+      renderRosterGrid();
+    }
+
+    function selectKansen(id) {
+      if (!KANSEN_ROSTER[id]) return;
+      simState.selectedId = id;
+      const k = KANSEN_ROSTER[id];
+
+      if (simState.renderMode === 'webgl' && kansenPivot) {
+        ensureKansenMesh(id);
+        Object.entries(kansenModels).forEach(([key, model]) => {
+          if (model) model.visible = key === id;
+        });
+      }
+
+      simState.cruiseKnots = k.maxKnots;
+      const sliderEl = document.getElementById('speed-slider');
+      if (sliderEl) {
+        sliderEl.min = 5;
+        sliderEl.max = k.maxKnots;
+        sliderEl.value = k.maxKnots;
+      }
+      setElText('speed-max-label', `${k.maxKnots} kn (Max)`);
+
+      const sel1 = document.getElementById('kansen-select');
+      const sel2 = document.getElementById('header-kansen-select');
+      if (sel1) sel1.value = id;
+      if (sel2) sel2.value = id;
+
+      setElText('ship-badge', `${k.cat} • ${k.className.toUpperCase()}`);
+      setElText('ship-class-sub', k.desc);
+      setElText('ship-design-speed', `Set ke Kecepatan Desain: ${k.maxKnots} kn`);
+
+      const catNames = {
+        BB: 'Battleship', BC: 'Battlecruiser', CV: 'Aircraft Carrier',
+        CVL: 'Light Carrier', CA: 'Heavy Cruiser', CL: 'Light Cruiser',
+        DD: 'Destroyer', BM: 'Monitor'
+      };
+      setElText('card-class-badge', `${k.className} • ${catNames[k.cat]}`);
+      setElText('ship-displacement', `${k.massTon.toLocaleString('id-ID')} ton`);
+      setElText('ship-name', `${k.fullName} — ${k.maxKnots} Knots • ${k.massTon.toLocaleString('id-ID')} ton`);
+      setElText('torso-tier-pill', k.tierLabel);
+      setElText('torso-analysis-desc', k.aero.torsoNote);
+
+      setElHTML('physics-summary', `
+        <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
+          <div class="font-semibold text-sky-400 text-[11px] mb-0.5">Karakteristik Desain &amp; Rigging</div>
+          <p class="text-slate-300 text-[11px] leading-snug">${k.desc}</p>
+        </div>
+        <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
+          <div class="font-semibold text-emerald-400 text-[11px] mb-0.5">Keseimbangan Hydro-Aero (${k.maxKnots} Knots)</div>
+          <p class="text-slate-300 text-[11px] leading-snug">Tonase standar ${k.massTon.toLocaleString('id-ID')} ton dengan bentang rigging ${k.aero.wingSpanZ.toFixed(2)} m berinteraksi langsung dengan gelombang permukaan dan arus angin haluan.</p>
+        </div>
+      `);
+
+      renderRosterGrid();
+      updateParameters();
+    }
+
+    function applyDesignSpeed() {
+      const k = KANSEN_ROSTER[simState.selectedId];
+      if (!k) return;
+      simState.cruiseKnots = k.maxKnots;
+      const sliderEl = document.getElementById('speed-slider');
+      if (sliderEl) sliderEl.value = k.maxKnots;
+      updateParameters();
+    }
+
+    function setSeaState(state) {
+      simState.seaState = state;
+      const waveSel = document.getElementById('wave-select');
+      if (waveSel) waveSel.value = state;
+
+      ['calm', 'moderate', 'rough'].forEach((key) => {
+        const btn = document.getElementById(`sea-${key}`);
+        if (!btn) return;
+        btn.className = key === state
+          ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-all bg-sky-400 text-slate-950 shadow'
+          : 'py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all text-slate-400 hover:text-white';
+      });
+      updateParameters();
+    }
+
+    function updateParameters() {
+      const sliderEl = document.getElementById('speed-slider');
+      if (sliderEl) simState.cruiseKnots = Number(sliderEl.value);
+
+      const trimSlider = document.getElementById('trim-slider');
+      if (trimSlider) simState.trimAngleDeg = Number(trimSlider.value);
+
+      const kmh = (simState.cruiseKnots * 1.852).toFixed(1);
+      setElText('speed-val', `${simState.cruiseKnots.toFixed(2)} knots (${kmh} km/j)`);
+
+      const trimSign = simState.trimAngleDeg > 0 ? '+' : '';
+      const trimDesc = simState.trimAngleDeg < 0
+        ? 'Bow Down / Basah'
+        : (simState.trimAngleDeg > 4.5 ? 'High Pitch / Drag Naik' : 'Planing Optimal');
+      setElText('trim-val', `${trimSign}${simState.trimAngleDeg.toFixed(1)}° (${trimDesc})`);
+
+      const ha = calculateHydroAero();
+      const k = KANSEN_ROSTER[simState.selectedId];
+
+      setElText('stat-aero-drag', ha.aeroDragKN.toFixed(2));
+      setElWidth('bar-aerodrag', `${Math.min(100, (ha.aeroDragKN / 18) * 100)}%`);
+
+      setElText('stat-hydro-drag', ha.hydroDragKN.toFixed(1));
+      setElWidth('bar-hydrodrag', `${Math.min(100, (ha.hydroDragKN / 55) * 100)}%`);
+
+      setElText('stat-total-drag', ha.totalDragKN.toFixed(1));
+      setElText('readout-shp', `${Math.round(ha.shp / 1000)}k SHP`);
+      setElWidth('bar-totaldrag', `${Math.min(100, (ha.totalDragKN / 68) * 100)}%`);
+
+      setElText('stat-lift', ha.liftKN.toFixed(2));
+      setElText('readout-ld', `L/D ${ha.ldRatio.toFixed(2)}`);
+      setElText('readout-lift-pct', `-${ha.skiReliefPct}% Skis`);
+      setElWidth('bar-lift', `${Math.min(100, (ha.liftKN / 16) * 100)}%`);
+
+      setElText('stat-shp', ha.shp.toLocaleString('id-ID'));
+      setElWidth('bar-shp', `${Math.min(100, (ha.shp / 160000) * 100)}%`);
+
+      setElText('stat-torso', k.tierLabel.replace(' Bulge', ''));
+      setElText('readout-bulge-delta', `+${ha.dragPctImpact}% ΔCd`);
+      setElWidth('bar-bulge', `${Math.min(100, (k.aero.bustScale / 1.6) * 100)}%`);
+
+      if (thrustArrow && liftArrow && dragArrow) {
+        thrustArrow.visible = simState.showVectors;
+        liftArrow.visible = simState.showVectors;
+        dragArrow.visible = simState.showVectors;
+
+        const thrustLen = Math.max(0.5, Math.min(2.4, 0.55 + (ha.totalDragKN / 45) * 1.5));
+        const liftLen = Math.max(0.45, Math.min(2.2, 0.45 + (ha.liftKN / 12) * 1.4));
+        const dragLen = Math.max(0.5, Math.min(2.4, 0.55 + (ha.totalDragKN / 45) * 1.5));
+
+        thrustArrow.setLength(thrustLen, 0.26, 0.16);
+        liftArrow.setLength(liftLen, 0.26, 0.16);
+        dragArrow.setLength(dragLen, 0.26, 0.16);
+      }
+    }
+
+    function toggleVectors() {
+      simState.showVectors = !simState.showVectors;
+      setElText('btn-vectors', `Vektor Gaya: ${simState.showVectors ? 'ON' : 'OFF'}`);
+      updateParameters();
+    }
+
+    function toggleFocusMode() {
+      simState.focusMode = !simState.focusMode;
+      const rosterPanel = document.getElementById('roster-panel');
+      const sidebarCol = document.getElementById('sidebar-column');
+      const viewportCol = document.getElementById('viewport-column');
+
+      setElText('btn-focus', `Mode Fokus 3D: ${simState.focusMode ? 'ON' : 'OFF'}`);
+      if (rosterPanel) rosterPanel.classList.toggle('hidden', simState.focusMode);
+      if (sidebarCol) sidebarCol.classList.toggle('hidden', simState.focusMode);
+      if (viewportCol) {
+        viewportCol.classList.toggle('lg:col-span-8', !simState.focusMode);
+        viewportCol.classList.toggle('lg:col-span-12', simState.focusMode);
+      }
+      setTimeout(onWindowResize, 50);
+    }
+
+    function resetControls() {
+      const k = KANSEN_ROSTER[simState.selectedId];
+      simState.cruiseKnots = k.maxKnots;
+      simState.trimAngleDeg = 2.0;
+      const sliderEl = document.getElementById('speed-slider');
+      if (sliderEl) sliderEl.value = k.maxKnots;
+      const trimSlider = document.getElementById('trim-slider');
+      if (trimSlider) trimSlider.value = 2.0;
+      setSeaState('moderate');
+      resetCamera();
+    }
+
+    // =========================================================
+    // 9. MAIN ANIMATION LOOP & BOOTSTRAP AMAN
+    // =========================================================
+    let lastTimestamp = 0;
+    function animate(timestamp) {
+      simState.animFrameId = requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000 || 0.016);
+      lastTimestamp = timestamp;
+      simState.time += dt;
+
+      if (simState.renderMode === 'canvas2d') {
+        renderCanvas2DFallback(dt);
+        return;
+      }
+
+      if (simState.isContextLost || !renderer || !scene || !camera) return;
+
+      updateOceanWaves();
+
+      if (kansenPivot) {
+        const ha = calculateHydroAero();
+        const sea = getSeaStateParams();
+
+        const targetPitchZ = ((simState.trimAngleDeg - 2.0) * 0.85 - (simState.cruiseKnots - 10) * 0.14) * (Math.PI / 180);
+        kansenPivot.rotation.z += (targetPitchZ - kansenPivot.rotation.z) * 0.12;
+
+        const planingLiftY = 0.18 + Math.max(0, simState.trimAngleDeg) * 0.008 + (ha.skiReliefPct / 100) * 0.08;
+        const waveHeave = Math.sin(simState.time * sea.waveSpeed * (simState.cruiseKnots / 28)) * (sea.waveAmp * 0.45);
+        const rollSway = Math.cos(simState.time * 2.6) * (0.02 + sea.waveAmp * 0.18);
+
+        kansenPivot.position.y += ((planingLiftY + waveHeave) - kansenPivot.position.y) * 0.14;
+        kansenPivot.rotation.x = rollSway;
+      }
+
+      updateParticles(dt);
+      renderer.render(scene, camera);
+    }
+
+    function bootApplication() {
+      syncDynamicCategoryLabels();
+      populateDropdowns();
+      selectKansen('javelin');
+
+      window.addEventListener('resize', onWindowResize);
+      const box = document.getElementById('three-container');
+      if (box && typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => onWindowResize());
+        ro.observe(box);
+      }
+
+      const startRenderWhenReady = (attempt) => {
+        const tries = attempt || 0;
+        const rect = box ? box.getBoundingClientRect() : { width: 0, height: 0 };
+
+        if ((rect.width <= 0 || rect.height <= 0) && tries < 40) {
+          setTimeout(() => startRenderWhenReady(tries + 1), 60);
+          return;
+        }
+
+        const ok = initThreeScene();
+        if (ok) {
+          onWindowResize();
+          requestAnimationFrame(animate);
+        }
+      };
+
+      if (window.__threeLoadPromise && typeof window.__threeLoadPromise.then === 'function') {
+        window.__threeLoadPromise
+          .then(() => startRenderWhenReady(0))
+          .catch((err) => {
+            initCanvas2DFallback(err && err.message);
+            requestAnimationFrame(animate);
+          });
+      } else {
+        startRenderWhenReady(0);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootApplication);
+    } else {
+      bootApplication();
+    }
+  </script>
+</body>
+</html>
